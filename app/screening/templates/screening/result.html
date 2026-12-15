@@ -1,0 +1,27 @@
+{% extends "screening/base.html" %}
+{% block title %}Result{% endblock %}
+{% block content %}
+<h1>Result</h1>
+<section class="card result" aria-labelledby="result-title">
+  <h2 id="result-title" class="visually-hidden">Screening result</h2>
+  {% if r.ok %}
+    <p class="verdict {% if r.label == 'likely_anemic' %}verdict-refer{% else %}verdict-ok{% endif %}">
+      <span class="verdict-icon" aria-hidden="true">{% if r.label == 'likely_anemic' %}!{% else %}✓{% endif %}</span>
+      {% if r.label == 'likely_anemic' %}Likely anemic: refer for a blood test{% else %}Likely not anemic{% endif %}
+    </p>
+    <p>{{ r.advice.en }}</p>
+    <p lang="rw">{{ r.advice.rw }}</p>
+    <dl class="numbers">
+      <dt>Confidence</dt><dd>{% widthratio r.confidence 1 100 %}%</dd>
+      <dt>Model probability of anemia</dt><dd>{% widthratio r.probability_anemic 1 100 %}% (refer at {% widthratio r.threshold 1 100 %}% or more)</dd>
+    </dl>
+  {% else %}
+    <p class="verdict verdict-retake"><span class="verdict-icon" aria-hidden="true">↻</span> Please take the photo again</p>
+    <ul>
+      {% for m in r.problem_messages %}<li>{{ m.en }}<br><span lang="rw">{{ m.rw }}</span></li>{% endfor %}
+    </ul>
+  {% endif %}
+  <p class="note">{{ r.note.en }}<br><span lang="rw">{{ r.note.rw }}</span></p>
+  <p><a class="button" href="{% url 'index' %}">Check another photo</a></p>
+</section>
+{% endblock %}

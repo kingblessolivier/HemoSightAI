@@ -1,0 +1,49 @@
+{% extends "screening/base.html" %}{% load static %}
+{% block title %}Check a child for anemia{% endblock %}
+{% block content %}
+<h1>Check a child for anemia</h1>
+<p class="lead">Take a photo of the inside of the child's lower eyelid. HemoSight says whether to send the child for a blood test.</p>
+
+<section aria-labelledby="guide-title" class="card">
+  <h2 id="guide-title">How to take the photo</h2>
+  <ol class="steps">
+    <li>Stand in <strong>daylight</strong>, near a window or outside in the shade. Do not use the flash.</li>
+    <li>Gently pull the child's <strong>lower eyelid down</strong> with your thumb so the pink inner part shows.</li>
+    <li>Hold the phone about <strong>10 cm</strong> from the eye, tap the screen to focus, and take the photo.</li>
+    <li>On the photo, <strong>draw a box</strong> around the pink inner part of the eyelid.</li>
+  </ol>
+</section>
+
+<form id="check-form" class="card" action="{% url 'check' %}" method="post" enctype="multipart/form-data" aria-labelledby="form-title">
+  {% csrf_token %}
+  <h2 id="form-title">Photo</h2>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="field">
+    <label for="photo">Take or choose a photo of the lower eyelid</label>
+    <span id="photo-hint" class="hint">JPG or PNG, up to 10 MB.</span>
+    <input type="file" id="photo" name="photo" accept="image/*" aria-describedby="photo-hint" required>
+  </div>
+
+  <div id="crop-area" class="crop-area" hidden>
+    <p id="crop-hint" class="hint">Drag on the photo to draw a box around the pink inner eyelid. If you do not draw a box, the whole photo is used.</p>
+    <div class="canvas-wrap">
+      <canvas id="crop-canvas" aria-describedby="crop-hint" role="img" aria-label="Your photo. Drag to draw a box around the inner eyelid."></canvas>
+    </div>
+    <button type="button" id="clear-box" class="secondary">Clear box</button>
+  </div>
+  <input type="hidden" name="crop_x" id="crop_x">
+  <input type="hidden" name="crop_y" id="crop_y">
+  <input type="hidden" name="crop_w" id="crop_w">
+  <input type="hidden" name="crop_h" id="crop_h">
+
+  <button type="submit" id="submit-btn">Check photo</button>
+  <progress id="busy" hidden aria-label="Checking the photo"></progress>
+</form>
+
+<section id="result" class="card result" hidden tabindex="-1" aria-labelledby="result-title">
+  <h2 id="result-title">Result</h2>
+  <div id="result-body" role="status"></div>
+  <button type="button" id="again" class="secondary">Check another photo</button>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'screening/app.js' %}" defer></script>{% endblock %}

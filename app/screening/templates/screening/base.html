@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Anemia eyelid check{% endblock %} | HemoSight AI</title>
+  <link rel="stylesheet" href="{% static 'screening/app.css' %}">
+</head>
+<body>
+  <a href="#content" class="skip-link visually-hidden">Skip to main content</a>
+  <header class="site-header">
+    <p class="brand"><a href="{% url 'index' %}">HemoSight AI</a></p>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="{% url 'index' %}">Check a child</a></li>
+        <li><a href="{% url 'about' %}">About the model</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main id="content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>Screening aid only. Only a blood test confirms anemia. No names are asked for and photos are not stored.</p>
+    <p lang="rw">Iki ni igikoresho gifasha gusuzuma gusa. Ikizamini cy'amaraso ni cyo cyonyine cyemeza amaraso make. Ntitubaza amazina kandi amafoto ntabikwa.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

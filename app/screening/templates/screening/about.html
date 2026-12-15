@@ -1,0 +1,44 @@
+{% extends "screening/base.html" %}
+{% block title %}About the model{% endblock %}
+{% block content %}
+<h1>About the model</h1>
+
+<section class="card" aria-labelledby="what-title">
+  <h2 id="what-title">What it does</h2>
+  <p>HemoSight looks at the colour and texture of the inner lower eyelid (the conjunctiva), which turns paler when hemoglobin is low. It gives the probability that the child is anemic. At or above the referral threshold it advises a blood test.</p>
+  <p>It is a <strong>screening aid</strong>. It does not diagnose. The health worker decides, and only a blood test confirms anemia.</p>
+</section>
+
+<section class="card" aria-labelledby="data-title">
+  <h2 id="data-title">What it was trained on</h2>
+  <ul>
+    <li>{{ card.training_data }}.</li>
+    <li>Model: {{ card.backbone }} pretrained on ImageNet, fine-tuned on these photos.</li>
+    <li>Referral threshold: {{ card.threshold|floatformat:3 }}, set so that at least 80% of anemic children in the validation photos are referred.</li>
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="results-title">
+  <h2 id="results-title">Test results</h2>
+  {% if metrics %}
+    <table>
+      <caption>Held-out test photos from Ghana (not used in training or tuning)</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Value</th></tr></thead>
+      <tbody>
+        {% for k, v in metrics.app_summary.items %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>The final test results will appear here after the final evaluation (notebook 04).</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="limits-title">
+  <h2 id="limits-title">Limits</h2>
+  <ul>
+    {% for l in card.limitations %}<li>{{ l }}</li>{% endfor %}
+    <li>Photos taken indoors, with flash, or with very different phones may give less reliable results.</li>
+    <li>Real use in clinics would need testing on Rwandan children and approval from Rwanda FDA.</li>
+  </ul>
+</section>
+{% endblock %}
