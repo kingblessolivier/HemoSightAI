@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
 import '../../core/data/models.dart';
@@ -66,49 +67,91 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
     app.changed();
     if (sw.elapsedMilliseconds < 1200) await Future<void>.delayed(Duration(milliseconds: 1200 - sw.elapsedMilliseconds));
     if (!mounted) return;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ResultScreen(screening: s, elapsedMs: elapsed)));
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ResultScreen(screening: s, elapsedMs: elapsed),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final steps = ['step_quality', 'step_find', 'step_model'];
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(S.xxl),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const _Pulse(),
-              const SizedBox(height: S.xxxl),
-              Text(context.t('analysing'), style: tt.headlineSmall),
-              const SizedBox(height: S.xxl),
-              Panel(
-                child: Column(children: [
-                  for (final (i, k) in steps.indexed)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: S.sm),
-                      child: Row(children: [
-                        SizedBox(
-                          width: 28,
-                          height: 28,
-                          child: i < _step
-                              ? const Icon(Icons.check_circle_rounded, color: C.ok)
-                              : i == _step
-                                  ? const Padding(padding: EdgeInsets.all(4), child: CircularProgressIndicator(strokeWidth: 2.5))
-                                  : const Icon(Icons.radio_button_unchecked_rounded, color: C.line),
-                        ),
-                        const SizedBox(width: S.md),
-                        Expanded(
-                          child: Text(context.t(k),
-                              style: tt.titleSmall?.copyWith(color: i <= _step ? C.ink : C.muted, fontWeight: i == _step ? FontWeight.w800 : FontWeight.w600)),
-                        ),
-                      ]),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          body: Container(
+            decoration: const BoxDecoration(gradient: C.heroGradient),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(S.xxl),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const _Pulse(),
+                    const SizedBox(height: S.xxxl),
+                    Text(
+                      context.t('analysing'),
+                      style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5),
                     ),
-                ]),
+                    const SizedBox(height: S.xxl),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: S.xl, vertical: S.md),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: R.cardR,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                      ),
+                      child: Column(
+                        children: [
+                          for (final (i, k) in steps.indexed)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: S.sm),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 28,
+                                    height: 28,
+                                    child: AnimatedSwitcher(
+                                      duration: M.med,
+                                      transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                                      child: i < _step
+                                          ? const Icon(Icons.check_circle_rounded, color: Colors.white, key: ValueKey('done'))
+                                          : i == _step
+                                          ? const Padding(
+                                              key: ValueKey('run'),
+                                              padding: EdgeInsets.all(4),
+                                              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                                            )
+                                          : const Icon(Icons.radio_button_unchecked_rounded, color: Colors.white38, key: ValueKey('wait')),
+                                    ),
+                                  ),
+                                  const SizedBox(width: S.md),
+                                  Expanded(
+                                    child: AnimatedDefaultTextStyle(
+                                      duration: M.med,
+                                      style: TextStyle(
+                                        fontFamily: 'Manrope',
+                                        fontSize: 15,
+                                        color: i <= _step ? Colors.white : Colors.white54,
+                                        fontWeight: i == _step ? FontWeight.w800 : FontWeight.w600,
+                                      ),
+                                      child: Text(context.t(k)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ]),
+            ),
           ),
         ),
       ),
@@ -124,7 +167,7 @@ class _Pulse extends StatefulWidget {
 }
 
 class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat();
 
   @override
   void dispose() {
@@ -135,22 +178,37 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 160,
-      height: 160,
+      width: 200,
+      height: 200,
       child: AnimatedBuilder(
         animation: _c,
-        builder: (_, _) => Stack(alignment: Alignment.center, children: [
-          for (final o in [0.0, 0.5])
-            Builder(builder: (_) {
-              final t = (_c.value + o) % 1.0;
-              return Container(
-                width: 80 + 80 * t,
-                height: 80 + 80 * t,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: C.brand.withValues(alpha: 0.18 * (1 - t))),
-              );
-            }),
-          const Logo(size: 80),
-        ]),
+        builder: (_, _) => Stack(
+          alignment: Alignment.center,
+          children: [
+            for (final o in [0.0, 0.33, 0.66])
+              Builder(
+                builder: (_) {
+                  final t = (_c.value + o) % 1.0;
+                  return Container(
+                    width: 96 + 104 * t,
+                    height: 96 + 104 * t,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.5 * (1 - t)), width: 2),
+                      color: Colors.white.withValues(alpha: 0.08 * (1 - t)),
+                    ),
+                  );
+                },
+              ),
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: const Logo(size: 62, tile: false),
+            ),
+          ],
+        ),
       ),
     );
   }

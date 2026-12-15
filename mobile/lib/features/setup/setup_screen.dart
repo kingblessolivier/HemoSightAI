@@ -95,139 +95,153 @@ class _SetupScreenState extends State<SetupScreen> {
       enableDrag: false,
       builder: (context) => Padding(
         padding: const EdgeInsets.fromLTRB(S.xxl, S.sm, S.xxl, S.xxl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const IconBadge(Icons.verified_rounded, color: C.ok, bg: C.okBg, size: 72),
-          const SizedBox(height: S.lg),
-          Text(context.t('setup_done_title'), style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: S.sm),
-          Text(context.t('setup_done_body'), style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-          const SizedBox(height: S.xxl),
-          FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.t('get_started'))),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const IconBadge(Icons.verified_rounded, gradient: C.okGradient, size: 76),
+            const SizedBox(height: S.lg),
+            Text(context.t('setup_done_title'), style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: S.xs),
+            Text(context.t('setup_done_body'), style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+            const SizedBox(height: S.xxl),
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.t('get_started'))),
+          ],
+        ),
       ),
     );
     await app.finishSetup();
   }
 
+  void _back() => setState(() {
+    _step--;
+    _firstPin = null;
+    _pinError = null;
+  });
+
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     return PopScope(
       canPop: _step == 0,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          setState(() {
-            _step--;
-            _firstPin = null;
-            _pinError = null;
-          });
-        }
+        if (!didPop) _back();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: _step == 0
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  tooltip: context.t('back'),
-                  onPressed: () => setState(() {
-                    _step--;
-                    _firstPin = null;
-                    _pinError = null;
-                  }),
-                ),
-          title: Text(context.t('setup_step', args: {'n': _step + 1}), style: tt.labelMedium),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(6),
-            child: Padding(
-              padding: S.page,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: (_step + 1) / 3),
-                  duration: const Duration(milliseconds: 300),
-                  builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 6, backgroundColor: C.line, color: C.brand),
-                ),
-              ),
-            ),
+      child: AnimatedSwitcher(
+        duration: M.slow,
+        switchInCurve: M.emphasized,
+        transitionBuilder: (child, a) => FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(a),
+            child: child,
           ),
         ),
-        body: SafeArea(child: _step == 0 ? _area(context) : _pinStep(context)),
+        child: KeyedSubtree(key: ValueKey('$_step-${_firstPin != null}'), child: _step == 0 ? _area(context) : _pinStep(context)),
       ),
     );
   }
 
+  /// "Step n of 3" with a white progress bar, for the brand-coloured header.
+  Widget _progress(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        context.t('setup_step', args: {'n': _step + 1}),
+        style: const TextStyle(color: C.onDark2, fontWeight: FontWeight.w800, fontSize: 13),
+      ),
+      const SizedBox(height: S.sm),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: _step / 3, end: (_step + 1) / 3),
+          duration: M.slow,
+          curve: M.curve,
+          builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 6, backgroundColor: Colors.white.withValues(alpha: 0.2), color: Colors.white),
+        ),
+      ),
+    ],
+  );
+
   Widget _area(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return ListView(padding: const EdgeInsets.all(S.xl), children: [
-      Text(context.t('setup_area_title'), style: tt.headlineSmall),
-      const SizedBox(height: S.sm),
-      Text(context.t('setup_area_body'), style: tt.bodyMedium),
-      const SizedBox(height: S.xxl),
-      TextField(controller: _sector, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.t('sector'))),
-      const SizedBox(height: S.md),
-      TextField(controller: _cell, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.t('cell'))),
-      const SizedBox(height: S.xxl),
-      Text(context.t('villages'), style: tt.titleSmall),
-      const SizedBox(height: S.sm),
-      Row(children: [
-        Expanded(
-          child: TextField(
-            controller: _village,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _addVillage(),
-            decoration: InputDecoration(hintText: context.t('village_hint'), errorText: _areaError),
-          ),
+    return BrandPage(
+      title: context.t('setup_area_title'),
+      large: true,
+      showBack: false,
+      header: _progress(context),
+      bottom: FilledButton(onPressed: _saveArea, child: Text(context.t('continue'))),
+      children: [
+        TextField(
+          controller: _sector,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(labelText: context.t('sector')),
         ),
-        const SizedBox(width: S.sm),
-        SizedBox(
-          height: 56,
-          child: FilledButton.tonal(
-            style: FilledButton.styleFrom(minimumSize: const Size(56, 56), shape: RoundedRectangleBorder(borderRadius: R.controlR)),
-            onPressed: _addVillage,
-            child: const Icon(Icons.add_rounded, semanticLabel: 'Add'),
-          ),
+        const SizedBox(height: S.md),
+        TextField(
+          controller: _cell,
+          textCapitalization: TextCapitalization.words,
+          decoration: InputDecoration(labelText: context.t('cell')),
         ),
-      ]),
-      const SizedBox(height: S.md),
-      Wrap(spacing: S.sm, runSpacing: S.sm, children: [
-        for (final v in _villages)
-          InputChip(
-            label: Text(v),
-            avatar: const Icon(Icons.location_on_rounded, size: 18, color: C.brand),
-            onDeleted: () => setState(() => _villages.remove(v)),
-          ),
-      ]),
-      const SizedBox(height: S.xxxl),
-      FilledButton(onPressed: _saveArea, child: Text(context.t('continue'))),
-    ]);
+        const SizedBox(height: S.xxl),
+        Text(context.t('villages'), style: tt.titleSmall),
+        const SizedBox(height: S.sm),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _village,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _addVillage(),
+                decoration: InputDecoration(hintText: context.t('village_hint'), errorText: _areaError),
+              ),
+            ),
+            const SizedBox(width: S.sm),
+            SizedBox(
+              width: 58,
+              height: 58,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(58, 58),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(borderRadius: R.controlR),
+                ),
+                onPressed: _addVillage,
+                child: Icon(Icons.add_rounded, semanticLabel: context.t('add')),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: S.md),
+        Wrap(
+          spacing: S.sm,
+          runSpacing: S.sm,
+          children: [
+            for (final v in _villages)
+              InputChip(
+                label: Text(v),
+                avatar: const Icon(Icons.location_on_rounded, size: 18, color: C.brand),
+                onDeleted: () => setState(() => _villages.remove(v)),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _pinStep(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final sup = _step == 2;
-    return LayoutBuilder(
-      builder: (context, c) => SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: c.maxHeight),
-          child: Padding(
-            padding: const EdgeInsets.all(S.xl),
-            child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Column(children: [
-                IconBadge(sup ? Icons.admin_panel_settings_rounded : Icons.lock_rounded, size: 64),
-                const SizedBox(height: S.lg),
-                Text(context.t(sup ? 'setup_sup_title' : 'setup_pin_title'), style: tt.headlineSmall, textAlign: TextAlign.center),
-                const SizedBox(height: S.sm),
-                Text(_firstPin == null ? context.t(sup ? 'setup_sup_body' : 'setup_pin_body') : context.t('confirm_pin'),
-                    style: tt.bodyMedium, textAlign: TextAlign.center),
-              ]),
-              const SizedBox(height: S.xxl),
-              PinPad(key: ValueKey('$_step-${_firstPin != null}'), onComplete: _pin, error: _pinError),
-            ]),
-          ),
-        ),
+    return BrandPinScaffold(
+      onBack: _back,
+      top: Padding(
+        padding: const EdgeInsets.only(right: S.lg),
+        child: _progress(context),
       ),
+      icon: GlassIcon(sup ? Icons.admin_panel_settings_rounded : Icons.lock_rounded),
+      title: context.t(_firstPin != null ? 'confirm_pin' : (sup ? 'setup_sup_title' : 'setup_pin_title')),
+      subtitle: sup && _firstPin == null ? context.t('setup_sup_body') : null,
+      pad: PinPad(key: ValueKey('$_step-${_firstPin != null}'), onComplete: _pin, error: _pinError, onDark: true),
     );
   }
 }

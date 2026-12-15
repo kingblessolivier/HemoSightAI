@@ -63,101 +63,133 @@ class _ChildFormScreenState extends State<ChildFormScreen> {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final app = context.app;
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t('new_screening'))),
-      body: SafeArea(
-        child: Column(children: [
-          Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.xl), children: [
-              Text(context.t('child_title'), style: tt.headlineSmall),
-              const SizedBox(height: S.xs),
-              Text(context.t('child_body'), style: tt.bodyMedium),
-              const SizedBox(height: S.xxl),
-              TextField(
-                controller: _code,
-                textCapitalization: TextCapitalization.characters,
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\-/]')), LengthLimitingTextInputFormatter(20)],
-                decoration: InputDecoration(
-                  labelText: context.t('child_code'),
-                  hintText: context.t('child_code_hint'),
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                ),
-              ),
-              const SizedBox(height: S.xxl),
-              Text(context.t('age'), style: tt.titleSmall),
-              const SizedBox(height: S.sm),
-              Panel(
-                padding: const EdgeInsets.fromLTRB(S.lg, S.lg, S.lg, S.sm),
-                child: Column(children: [
-                  Row(children: [
-                    _RoundBtn(icon: Icons.remove_rounded, onTap: _age > 6 ? () => setState(() => _age--) : null, label: '-1'),
-                    Expanded(
-                      child: Column(children: [
-                        Text('$_age', style: tt.displaySmall),
-                        Text(context.t('months_long', args: {'n': ''}).trim(), style: tt.labelMedium),
-                      ]),
-                    ),
-                    _RoundBtn(icon: Icons.add_rounded, onTap: _age < 59 ? () => setState(() => _age++) : null, label: '+1'),
-                  ]),
-                  Slider(
-                    value: _age.toDouble(),
-                    min: 6,
-                    max: 59,
-                    divisions: 53,
-                    label: '$_age',
-                    onChanged: (v) => setState(() => _age = v.round()),
-                  ),
-                  Text(context.t('age_range'), style: tt.bodySmall),
-                ]),
-              ),
-              const SizedBox(height: S.xxl),
-              Text(context.t('sex'), style: tt.titleSmall),
-              const SizedBox(height: S.sm),
-              Row(children: [
-                Expanded(child: _Choice(icon: Icons.face_3_rounded, label: context.t('girl'), selected: _sex == 'F', onTap: () => setState(() {
-                      _sex = 'F';
-                      _sexError = false;
-                    }))),
-                const SizedBox(width: S.md),
-                Expanded(child: _Choice(icon: Icons.face_rounded, label: context.t('boy'), selected: _sex == 'M', onTap: () => setState(() {
-                      _sex = 'M';
-                      _sexError = false;
-                    }))),
-              ]),
-              if (_sexError)
-                Padding(
-                  padding: const EdgeInsets.only(top: S.sm),
-                  child: Text(context.t('choose_sex'), style: const TextStyle(color: C.refer, fontWeight: FontWeight.w700)),
-                ),
-              if (app.villages.isNotEmpty) ...[
-                const SizedBox(height: S.xxl),
-                Text(context.t('village'), style: tt.titleSmall),
-                const SizedBox(height: S.sm),
-                Wrap(spacing: S.sm, runSpacing: S.sm, children: [
-                  for (final v in app.villages)
-                    ChoiceChip(
-                      label: Text(v),
-                      selected: _village == v,
-                      avatar: Icon(Icons.location_on_rounded, size: 18, color: _village == v ? C.brand : C.muted),
-                      onSelected: (_) => setState(() => _village = v),
-                    ),
-                ]),
-              ],
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.lg),
-            child: FilledButton(
-              onPressed: _go,
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.photo_camera_rounded, size: 20),
-                const SizedBox(width: S.sm),
-                Text(context.t('continue_photo')),
-              ]),
+    return BrandPage(
+      title: context.t('new_screening'),
+      header: Text(
+        context.t('child_title'),
+        style: const TextStyle(color: C.onDark2, fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+      bottom: FilledButton(
+        onPressed: _go,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.photo_camera_rounded, size: 20),
+            const SizedBox(width: S.sm),
+            Text(context.t('continue_photo')),
+          ],
+        ),
+      ),
+      children: [
+        Reveal(
+          child: TextField(
+            controller: _code,
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9\-/]')), LengthLimitingTextInputFormatter(20)],
+            decoration: InputDecoration(
+              labelText: context.t('child_code'),
+              prefixIcon: const Icon(Icons.badge_rounded, color: C.brand),
             ),
           ),
-        ]),
-      ),
+        ),
+        const SizedBox(height: S.xl),
+        Reveal(
+          index: 1,
+          child: Panel(
+            padding: const EdgeInsets.fromLTRB(S.lg, S.lg, S.lg, S.sm),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    _RoundBtn(icon: Icons.remove_rounded, onTap: _age > 6 ? () => setState(() => _age--) : null, label: '-1'),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          AnimatedSwitcher(
+                            duration: M.fast,
+                            transitionBuilder: (c, a) => ScaleTransition(
+                              scale: Tween(begin: 0.8, end: 1.0).animate(a),
+                              child: FadeTransition(opacity: a, child: c),
+                            ),
+                            child: Text(
+                              '$_age',
+                              key: ValueKey(_age),
+                              style: tt.displaySmall?.copyWith(color: C.brand, fontSize: 40),
+                            ),
+                          ),
+                          Text('${context.t('age')} · ${context.t('months_long', args: {'n': ''}).trim()}', style: tt.labelMedium),
+                        ],
+                      ),
+                    ),
+                    _RoundBtn(icon: Icons.add_rounded, onTap: _age < 59 ? () => setState(() => _age++) : null, label: '+1'),
+                  ],
+                ),
+                Slider(value: _age.toDouble(), min: 6, max: 59, divisions: 53, label: '$_age', onChanged: (v) => setState(() => _age = v.round())),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: S.xl),
+        Reveal(
+          index: 2,
+          child: Row(
+            children: [
+              Expanded(
+                child: _Choice(
+                  icon: Icons.face_3_rounded,
+                  label: context.t('girl'),
+                  selected: _sex == 'F',
+                  onTap: () => setState(() {
+                    _sex = 'F';
+                    _sexError = false;
+                  }),
+                ),
+              ),
+              const SizedBox(width: S.md),
+              Expanded(
+                child: _Choice(
+                  icon: Icons.face_rounded,
+                  label: context.t('boy'),
+                  selected: _sex == 'M',
+                  onTap: () => setState(() {
+                    _sex = 'M';
+                    _sexError = false;
+                  }),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_sexError)
+          Padding(
+            padding: const EdgeInsets.only(top: S.sm),
+            child: Text(
+              context.t('choose_sex'),
+              style: const TextStyle(color: C.refer, fontWeight: FontWeight.w700),
+            ),
+          ),
+        if (app.villages.length > 1) ...[
+          const SizedBox(height: S.xl),
+          Reveal(
+            index: 3,
+            child: Wrap(
+              spacing: S.sm,
+              runSpacing: S.sm,
+              children: [
+                for (final v in app.villages)
+                  ChoiceChip(
+                    label: Text(v),
+                    selected: _village == v,
+                    side: BorderSide(color: _village == v ? C.brand : C.line),
+                    labelStyle: TextStyle(fontWeight: FontWeight.w700, color: _village == v ? Colors.white : C.ink),
+                    avatar: Icon(Icons.location_on_rounded, color: _village == v ? Colors.white : C.brand),
+                    onSelected: (_) => setState(() => _village = v),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -170,14 +202,18 @@ class _RoundBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: onTap == null ? C.bg : C.brandSoft,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(width: 52, height: 52, child: Icon(icon, color: onTap == null ? C.muted : C.brand, semanticLabel: label)),
-        ),
-      );
+    color: onTap == null ? C.bg : C.brandSoft,
+    shape: const CircleBorder(),
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: Icon(icon, color: onTap == null ? C.muted : C.brand, semanticLabel: label),
+      ),
+    ),
+  );
 }
 
 class _Choice extends StatelessWidget {
@@ -193,11 +229,12 @@ class _Choice extends StatelessWidget {
       selected: selected,
       button: true,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: M.fast,
         decoration: BoxDecoration(
-          color: selected ? C.brandSoft : C.surface,
+          color: selected ? null : C.surface,
+          gradient: selected ? C.heroGradient : null,
           borderRadius: R.cardR,
-          border: Border.all(color: selected ? C.brand : C.line, width: selected ? 2 : 1),
+          boxShadow: selected ? Shadows.hero : Shadows.card,
         ),
         child: Material(
           color: Colors.transparent,
@@ -207,11 +244,16 @@ class _Choice extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: S.xl),
-              child: Column(children: [
-                Icon(icon, size: 32, color: selected ? C.brand : C.text2),
-                const SizedBox(height: S.sm),
-                Text(label, style: TextStyle(fontWeight: FontWeight.w800, color: selected ? C.brand : C.ink)),
-              ]),
+              child: Column(
+                children: [
+                  Icon(icon, size: 34, color: selected ? Colors.white : C.brand),
+                  const SizedBox(height: S.sm),
+                  Text(
+                    label,
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: selected ? Colors.white : C.ink),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

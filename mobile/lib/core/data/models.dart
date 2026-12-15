@@ -61,38 +61,38 @@ class Screening {
   String get ageGroup => ageMonths < 12 ? '6-11' : (ageMonths < 24 ? '12-23' : '24-59');
 
   Map<String, Object?> toMap() => {
-        'id': id,
-        'created_at': createdAt.millisecondsSinceEpoch,
-        'child_code': childCode,
-        'age_months': ageMonths,
-        'sex': sex,
-        'village': village,
-        'label': label,
-        'probability': probability,
-        'threshold': threshold,
-        'model_version': modelVersion,
-        'retakes': retakes,
-        'referral_status': referralStatus,
-        'hb_g_dl': hb,
-        'outcome_at': outcomeAt?.millisecondsSinceEpoch,
-      };
+    'id': id,
+    'created_at': createdAt.millisecondsSinceEpoch,
+    'child_code': childCode,
+    'age_months': ageMonths,
+    'sex': sex,
+    'village': village,
+    'label': label,
+    'probability': probability,
+    'threshold': threshold,
+    'model_version': modelVersion,
+    'retakes': retakes,
+    'referral_status': referralStatus,
+    'hb_g_dl': hb,
+    'outcome_at': outcomeAt?.millisecondsSinceEpoch,
+  };
 
   factory Screening.fromMap(Map<String, Object?> m) => Screening(
-        id: m['id'] as String,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(m['created_at'] as int),
-        childCode: m['child_code'] as String?,
-        ageMonths: m['age_months'] as int,
-        sex: m['sex'] as String,
-        village: m['village'] as String,
-        label: m['label'] as String,
-        probability: (m['probability'] as num).toDouble(),
-        threshold: (m['threshold'] as num).toDouble(),
-        modelVersion: m['model_version'] as String,
-        retakes: m['retakes'] as int,
-        referralStatus: m['referral_status'] as String,
-        hb: (m['hb_g_dl'] as num?)?.toDouble(),
-        outcomeAt: m['outcome_at'] == null ? null : DateTime.fromMillisecondsSinceEpoch(m['outcome_at'] as int),
-      );
+    id: m['id'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(m['created_at'] as int),
+    childCode: m['child_code'] as String?,
+    ageMonths: m['age_months'] as int,
+    sex: m['sex'] as String,
+    village: m['village'] as String,
+    label: m['label'] as String,
+    probability: (m['probability'] as num).toDouble(),
+    threshold: (m['threshold'] as num).toDouble(),
+    modelVersion: m['model_version'] as String,
+    retakes: m['retakes'] as int,
+    referralStatus: m['referral_status'] as String,
+    hb: (m['hb_g_dl'] as num?)?.toDouble(),
+    outcomeAt: m['outcome_at'] == null ? null : DateTime.fromMillisecondsSinceEpoch(m['outcome_at'] as int),
+  );
 }
 
 class QualityEvent {

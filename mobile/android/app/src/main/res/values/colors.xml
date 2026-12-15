@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same dark brand blue the Flutter splash animation starts from (C.brandNight). -->
+    <color name="splash_bg">#061159</color>
+</resources>

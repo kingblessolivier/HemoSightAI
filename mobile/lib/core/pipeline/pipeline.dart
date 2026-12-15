@@ -254,9 +254,7 @@ int _clip(double v) {
 
 /// Result of the image part of the pipeline (everything except the model).
 class PipelineResult {
-  PipelineResult.problems(this.problems)
-      : input = null,
-        maskShare = null;
+  PipelineResult.problems(this.problems) : input = null, maskShare = null;
   PipelineResult.ready(this.input, this.maskShare) : problems = const [];
 
   final List<String> problems;

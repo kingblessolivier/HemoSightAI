@@ -54,75 +54,93 @@ class _PhotoGuideScreenState extends State<PhotoGuideScreen> {
     }
     final problems = await Navigator.push<List<String>>(
       context,
-      MaterialPageRoute(builder: (_) => CropScreen(draft: widget.draft, photo: photo!)),
+      MaterialPageRoute(
+        builder: (_) => CropScreen(draft: widget.draft, photo: photo!),
+      ),
     );
     if (problems != null && mounted) setState(() => _problems = problems);
   }
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     final attempt = widget.draft.retakes + 1;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.t('guide_title')),
-        actions: [
-          if (attempt > 1)
-            Padding(
-              padding: const EdgeInsets.only(right: S.lg),
-              child: Center(child: Text(context.t('retake_count', args: {'n': attempt}), style: tt.labelMedium)),
-            ),
-        ],
-      ),
-      body: SafeArea(
-        child: Stack(children: [
-          Column(children: [
-            Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.xl), children: [
-                if (_problems.isNotEmpty) ...[
-                  _RetakeBanner(problems: _problems),
-                  const SizedBox(height: S.xl),
-                ],
-                _EyeIllustration(),
-                const SizedBox(height: S.xxl),
-                _Tip(n: 1, icon: Icons.wb_sunny_rounded, title: context.t('tip_light'), body: context.t('tip_light_sub')),
-                _Tip(n: 2, icon: Icons.touch_app_rounded, title: context.t('tip_pull'), body: context.t('tip_pull_sub')),
-                _Tip(n: 3, icon: Icons.center_focus_strong_rounded, title: context.t('tip_fill'), body: context.t('tip_fill_sub')),
-              ]),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.lg),
-              child: Column(children: [
-                FilledButton(
-                  onPressed: _busy ? null : () => _pick(ImageSource.camera),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+    return Stack(
+      children: [
+        BrandPage(
+          title: context.t('guide_title'),
+          actions: [
+            if (attempt > 1)
+              Padding(
+                padding: const EdgeInsets.only(right: S.md),
+                child: GlassChip(
+                  label: context.t('retake_count', args: {'n': attempt}),
+                  icon: Icons.refresh_rounded,
+                ),
+              ),
+          ],
+          bottom: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton(
+                onPressed: _busy ? null : () => _pick(ImageSource.camera),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     const Icon(Icons.photo_camera_rounded, size: 20),
                     const SizedBox(width: S.sm),
                     Text(context.t(_problems.isEmpty ? 'take_photo' : 'retake_btn')),
-                  ]),
+                  ],
                 ),
-                const SizedBox(height: S.sm),
-                TextButton.icon(
-                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-                  icon: const Icon(Icons.photo_library_outlined, size: 20),
-                  label: Text(context.t('choose_gallery')),
+              ),
+              const SizedBox(height: S.xs),
+              TextButton.icon(
+                onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+                icon: const Icon(Icons.photo_library_rounded, size: 20),
+                label: Text(context.t('choose_gallery')),
+              ),
+            ],
+          ),
+          children: [
+            if (_problems.isNotEmpty) ...[Reveal(child: _RetakeBanner(problems: _problems)), const SizedBox(height: S.lg)],
+            Reveal(index: 1, child: _EyeIllustration()),
+            const SizedBox(height: S.lg),
+            Reveal(
+              index: 2,
+              child: Panel(
+                padding: const EdgeInsets.symmetric(horizontal: S.lg, vertical: S.sm),
+                child: Column(
+                  children: [
+                    _Tip(n: 1, icon: Icons.wb_sunny_rounded, title: context.t('tip_light'), gradient: C.warnGradient),
+                    const Divider(indent: 60),
+                    _Tip(n: 2, icon: Icons.touch_app_rounded, title: context.t('tip_pull'), gradient: C.referGradient),
+                    const Divider(indent: 60),
+                    _Tip(n: 3, icon: Icons.center_focus_strong_rounded, title: context.t('tip_fill'), gradient: C.heroGradient),
+                  ],
                 ),
-              ]),
-            ),
-          ]),
-          if (_busy)
-            Container(
-              color: C.bg.withValues(alpha: 0.85),
-              child: Center(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const CircularProgressIndicator(strokeWidth: 3),
-                  const SizedBox(height: S.lg),
-                  Text(context.t('reading_photo'), style: tt.titleSmall),
-                ]),
               ),
             ),
-        ]),
-      ),
+          ],
+        ),
+        if (_busy)
+          Positioned.fill(
+            child: Container(
+              color: C.brandNight.withValues(alpha: 0.75),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(strokeWidth: 3, color: Colors.white),
+                    const SizedBox(height: S.lg),
+                    Text(
+                      context.t('reading_photo'),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -136,47 +154,57 @@ class _RetakeBanner extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(S.lg),
-      decoration: BoxDecoration(color: C.warnBg, borderRadius: R.cardR, border: Border.all(color: const Color(0xFFF5D9A6))),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(Icons.refresh_rounded, color: C.warn),
-        const SizedBox(width: S.md),
-        Expanded(
-          child: Semantics(
-            liveRegion: true,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(context.t('retake_title'), style: tt.titleSmall?.copyWith(color: C.warn)),
-              const SizedBox(height: S.xs),
-              for (final p in problems) Text('• ${context.t('p_$p')}', style: tt.bodyMedium?.copyWith(color: C.ink)),
-            ]),
+      decoration: BoxDecoration(
+        color: C.warnBg,
+        borderRadius: R.cardR,
+        border: Border.all(color: C.warn.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.refresh_rounded, color: C.warn),
+          const SizedBox(width: S.md),
+          Expanded(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.t('retake_title'), style: tt.titleSmall?.copyWith(color: C.warn)),
+                  const SizedBox(height: S.xs),
+                  for (final p in problems) Text('• ${context.t('p_$p')}', style: tt.bodyMedium?.copyWith(color: C.ink)),
+                ],
+              ),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
 
 class _Tip extends StatelessWidget {
-  const _Tip({required this.n, required this.icon, required this.title, required this.body});
+  const _Tip({required this.n, required this.icon, required this.title, required this.gradient});
   final int n;
   final IconData icon;
-  final String title, body;
+  final String title;
+  final Gradient gradient;
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: S.lg),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        IconBadge(icon),
-        const SizedBox(width: S.lg),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$n. $title', style: tt.titleSmall),
-            const SizedBox(height: 2),
-            Text(body, style: tt.bodyMedium),
-          ]),
-        ),
-      ]),
+      padding: const EdgeInsets.symmetric(vertical: S.md),
+      child: Row(
+        children: [
+          IconBadge(icon, gradient: gradient),
+          const SizedBox(width: S.lg),
+          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+          Text(
+            '$n',
+            style: const TextStyle(color: C.line, fontSize: 26, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -186,8 +214,9 @@ class _EyeIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 170,
-      decoration: BoxDecoration(color: C.surface, borderRadius: R.cardR, border: Border.all(color: C.line)),
+      height: 190,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: C.surface, borderRadius: R.cardR, boxShadow: Shadows.card),
       child: CustomPaint(painter: _EyePainter(), child: const SizedBox.expand()),
     );
   }
@@ -196,8 +225,8 @@ class _EyeIllustration extends StatelessWidget {
 class _EyePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height * 0.42);
-    final w = size.width * 0.5, h = size.height * 0.34;
+    final c = Offset(size.width / 2, size.height * 0.36);
+    final w = size.width * 0.5, h = size.height * 0.3;
     final eye = Path()
       ..moveTo(c.dx - w / 2, c.dy)
       ..quadraticBezierTo(c.dx, c.dy - h, c.dx + w / 2, c.dy)
@@ -212,10 +241,13 @@ class _EyePainter extends CustomPainter {
       ..quadraticBezierTo(c.dx, c.dy + h * 0.95, c.dx + w / 2 - 6, c.dy + 4)
       ..quadraticBezierTo(c.dx, c.dy + h * 1.45, c.dx - w / 2 + 6, c.dy + 4);
     canvas.drawPath(rim, Paint()..color = const Color(0xFFE8788A));
-    canvas.drawPath(eye, Paint()
-      ..color = C.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5);
+    canvas.drawPath(
+      eye,
+      Paint()
+        ..color = C.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
     // finger
     final f = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx, c.dy + h * 1.75), width: 46, height: 30), const Radius.circular(15));
     canvas.drawRRect(f, Paint()..color = const Color(0xFFC89A7A));

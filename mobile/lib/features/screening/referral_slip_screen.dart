@@ -16,62 +16,84 @@ class ReferralSlipScreen extends StatelessWidget {
     final tt = Theme.of(context).textTheme;
     final s = screening;
     String both(String k) => app.lang == 'rw' ? app.t(k, lang: 'rw') : '${app.t(k, lang: 'rw')} · ${app.t(k, lang: 'en')}';
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t('slip_title'))),
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.all(S.xl), children: [
-          Container(
-            decoration: BoxDecoration(color: C.surface, borderRadius: R.heroR, boxShadow: Shadows.card, border: Border.all(color: C.line)),
-            child: Column(children: [
+    return BrandPage(
+      title: context.t('slip_title'),
+      bottom: FilledButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: Text(context.t('finish'))),
+      children: [
+        Container(
+          decoration: BoxDecoration(color: C.surface, borderRadius: R.heroR, boxShadow: Shadows.card),
+          child: Column(
+            children: [
               Container(
                 padding: const EdgeInsets.all(S.xl),
                 decoration: const BoxDecoration(
-                  gradient: C.heroGradient,
+                  gradient: C.referGradient,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(R.hero)),
                 ),
-                child: Row(children: [
-                  const Logo(size: 44),
-                  const SizedBox(width: S.md),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(app.t('slip_title', lang: 'rw'), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                      Text(app.t('slip_title', lang: 'en'), style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
-                    ]),
-                  ),
-                ]),
+                child: Row(
+                  children: [
+                    const Logo(size: 44),
+                    const SizedBox(width: S.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            app.t('slip_title', lang: 'rw'),
+                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                          ),
+                          Text(
+                            app.t('slip_title', lang: 'en'),
+                            style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(S.xl),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(both('slip_code'), style: tt.labelMedium),
-                  const SizedBox(height: S.xs),
-                  Text(s.childCode ?? app.t('slip_no_code'), style: tt.displaySmall?.copyWith(fontSize: 36, letterSpacing: 1)),
-                  const SizedBox(height: S.xl),
-                  Row(children: [
-                    Expanded(child: _Field(label: both('slip_screened_on'), value: fmtDate(context, s.createdAt))),
-                    Expanded(
-                      child: _Field(label: both('slip_go_before'), value: fmtDate(context, s.dueBy), highlight: true),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(both('slip_code'), style: tt.labelMedium),
+                    const SizedBox(height: S.xs),
+                    Text(s.childCode ?? app.t('slip_no_code'), style: tt.displaySmall?.copyWith(fontSize: 36, letterSpacing: 1)),
+                    const SizedBox(height: S.xl),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Field(label: both('slip_screened_on'), value: fmtDate(context, s.createdAt)),
+                        ),
+                        Expanded(
+                          child: _Field(label: both('slip_go_before'), value: fmtDate(context, s.dueBy), highlight: true),
+                        ),
+                      ],
                     ),
-                  ]),
-                  const SizedBox(height: S.lg),
-                  _Field(label: both('slip_reason'), value: app.t('slip_reason_text', lang: 'rw')),
-                  const SizedBox(height: S.xl),
-                  const Divider(),
-                  const SizedBox(height: S.lg),
-                  Text(app.t('slip_body', lang: 'rw'), style: tt.titleMedium),
-                  const SizedBox(height: S.xs),
-                  Text(app.t('slip_body', lang: 'en'), style: tt.bodyMedium),
-                  const SizedBox(height: S.lg),
-                  Text('${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t(s.sex == 'F' ? 'girl' : 'boy')} · ${s.village}',
-                      style: tt.bodySmall),
-                ]),
+                    const SizedBox(height: S.lg),
+                    _Field(
+                      label: both('slip_reason'),
+                      value: app.t('slip_reason_text', lang: 'rw'),
+                    ),
+                    const SizedBox(height: S.xl),
+                    const Divider(),
+                    const SizedBox(height: S.lg),
+                    Text(app.t('slip_body', lang: 'rw'), style: tt.titleMedium),
+                    const SizedBox(height: S.xs),
+                    Text(app.t('slip_body', lang: 'en'), style: tt.bodyMedium),
+                    const SizedBox(height: S.lg),
+                    Text(
+                      '${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t(s.sex == 'F' ? 'girl' : 'boy')} · ${s.village}',
+                      style: tt.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            ]),
+            ],
           ),
-          const SizedBox(height: S.xl),
-          FilledButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: Text(context.t('finish'))),
-        ]),
-      ),
+        ),
+      ],
     );
   }
 }
@@ -84,10 +106,13 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(label, style: tt.labelSmall),
-      const SizedBox(height: 2),
-      Text(value, style: tt.titleMedium?.copyWith(color: highlight ? C.refer : C.ink)),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: tt.labelSmall),
+        const SizedBox(height: 2),
+        Text(value, style: tt.titleMedium?.copyWith(color: highlight ? C.refer : C.ink)),
+      ],
+    );
   }
 }

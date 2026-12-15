@@ -19,8 +19,7 @@ class ModelMeta {
   Map<String, dynamic>? get validation => raw['validation'] as Map<String, dynamic>?;
   String? get trainingData => raw['training_data'] as String?;
 
-  static Future<ModelMeta> load() async =>
-      ModelMeta(jsonDecode(await rootBundle.loadString('assets/model/model_meta.json')) as Map<String, dynamic>);
+  static Future<ModelMeta> load() async => ModelMeta(jsonDecode(await rootBundle.loadString('assets/model/model_meta.json')) as Map<String, dynamic>);
 }
 
 class Classifier {

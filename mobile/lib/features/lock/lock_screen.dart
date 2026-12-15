@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../core/security/pin.dart';
-import '../../core/theme/tokens.dart';
 import '../../widgets/common.dart';
 
 class LockScreen extends StatefulWidget {
@@ -33,36 +32,12 @@ class _LockScreenState extends State<LockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, c) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: c.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.all(S.xl),
-                child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  const Align(alignment: Alignment.centerRight, child: LangToggle()),
-                  Column(children: [
-                    const Logo(size: 72),
-                    const SizedBox(height: S.xl),
-                    Text(context.t('lock_title'), style: tt.headlineSmall),
-                    const SizedBox(height: S.xs),
-                    Text(context.t('lock_body'), style: tt.bodyMedium),
-                  ]),
-                  PinPad(onComplete: _check, error: _error),
-                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const Icon(Icons.wifi_off_rounded, size: 16, color: C.muted),
-                    const SizedBox(width: 6),
-                    Text(context.t('offline_badge'), style: tt.bodySmall),
-                  ]),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return BrandPinScaffold(
+      top: const Align(alignment: Alignment.centerRight, child: LangToggle(onDark: true)),
+      icon: const Logo(size: 88, tile: false),
+      title: context.t('lock_title'),
+      subtitle: context.t('lock_body'),
+      pad: PinPad(onComplete: _check, error: _error, onDark: true),
     );
   }
 }

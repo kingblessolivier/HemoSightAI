@@ -112,10 +112,12 @@ Rgb fitWithin(Rgb src, int maxSide) {
 
 // ---- colour ------------------------------------------------------------------------
 
-final Float64List _srgbToLinear = Float64List.fromList(List.generate(256, (i) {
-  final c = i / 255.0;
-  return c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
-}));
+final Float64List _srgbToLinear = Float64List.fromList(
+  List.generate(256, (i) {
+    final c = i / 255.0;
+    return c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+  }),
+);
 
 double _labF(double t) => t > 0.008856 ? math.pow(t, 1 / 3).toDouble() : 7.787 * t + 16 / 116;
 

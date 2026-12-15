@@ -1,6 +1,6 @@
 # HemoSight AI
 
-A web tool that looks at a photo of a child's inner lower eyelid (conjunctiva) and says whether the child is **likely anemic** and should be sent for a blood test. It is a screening aid for community health workers. It does not diagnose: only a blood test confirms anemia.
+A web tool and an offline Android app that look at a photo of a child's inner lower eyelid (conjunctiva) and says whether the child is **likely anemic** and should be sent for a blood test. It is a screening aid for community health workers. It does not diagnose: only a blood test confirms anemia.
 
 Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Olivier, NIYONTEZE Alphonse, MUNEZERO Michel, NSHIMIYIMANA Thacien.
 
@@ -15,7 +15,9 @@ Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Oliv
 | `models/` | Trained model weights and their settings (weights are not committed). |
 | `reports/figures/` | Plots produced by the notebooks. |
 | `app/` | Django web app and prediction API. |
-| `scripts/` | Stand-alone checks, e.g. `eval_segmentation.py` (app segmentation vs hand masks). |
+| `mobile/` | Offline Flutter app for health workers (model runs on the phone). |
+| `branding/` | Master logo files; `scripts/make_brand_assets.py` builds the app icon, splash and in-app logos from them. |
+| `scripts/` | Stand-alone tools: segmentation check, ONNX export, mobile parity check, brand assets. |
 | `docs/` | Written documentation of every stage, plus the decisions log. |
 
 ## Documentation
@@ -23,9 +25,10 @@ Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Oliv
 1. [docs/decisions_log.md](docs/decisions_log.md): every decision, with date, reason and alternatives.
 2. [docs/01_data_quality_log.md](docs/01_data_quality_log.md): what we checked in the data, what we found, what we changed.
 3. [docs/02_baseline_report.md](docs/02_baseline_report.md): naive and colour baselines and the first CNN.
-4. `docs/03_model_report.md`: model choice, training, threshold, final test results.
+4. [docs/03_model_report.md](docs/03_model_report.md): model choice, training, threshold, final test results.
 5. [docs/04_api.md](docs/04_api.md): the prediction API and the web app, quality checks, segmentation accuracy, privacy, how to run.
 6. `docs/05_test_report.md`: tests with new photos and in different light.
+7. [docs/06_mobile_system_design.md](docs/06_mobile_system_design.md): the offline app: users, screens, dashboards, data, security, design system.
 
 ## Setup (Windows, CPU only)
 
@@ -45,3 +48,15 @@ The datasets are not in this repository. Download them into `data/raw/` with the
 | `data/raw/eyes_defy_anemia/` | Dimauro et al. (2022), *Eyes-defy-anemia*, IEEE DataPort, doi:10.21227/t5s2-4j73 (Kaggle mirror `harshwardhanfartale/eyes-defy-anemia`, version 1) | CC BY 4.0 |
 
 Then run the notebooks in order, starting with `notebooks/01_data_cleaning_and_split.ipynb`.
+
+## Mobile app (Android)
+
+```bash
+.venv/Scripts/python scripts/export_onnx.py          # model -> mobile/assets/model/
+.venv/Scripts/python scripts/make_brand_assets.py    # only after changing branding/
+cd mobile
+flutter test
+flutter build apk --release --split-per-abi
+```
+
+Install `mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` on most phones (`app-armeabi-v7a-release.apk` on older 32-bit phones).

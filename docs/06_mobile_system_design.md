@@ -143,26 +143,55 @@ What is never stored: names, photos, free text, location coordinates, phone iden
 
 ## 8. Design system
 
-Bank-app standard: calm, very clean, high-contrast, one strong brand colour, generous white space, big numbers.
+Bank-app standard: strong brand colour, very clean, big numbers, few words. Revised on 2026-12-15 after the team's logo was made (decision D24).
+
+### Logo
+
+The mark is an eye whose iris is a blood drop; the lower lid is a coral curve, a nod to the inner eyelid the app reads. Master files are in `branding/`. `scripts/make_brand_assets.py` builds every file the app uses from them:
+
+| Output | Use |
+| --- | --- |
+| `mobile/assets/brand/symbol_white.png` | logo on brand-coloured surfaces (splash, headers, PIN screens) |
+| `mobile/assets/brand/symbol_color.png`, `wordmark.png` | logo on white (reports, slides) |
+| `res/mipmap-*/ic_launcher_{background,foreground,monochrome}.png`, `mipmap-anydpi-v26/ic_launcher.xml` | Android adaptive icon; the symbol sits inside the 66 dp safe circle; monochrome layer for Android 13 themed icons |
+| `res/mipmap-*/ic_launcher.png` | legacy rounded-square icon |
+| `res/drawable-*/splash_symbol.png` | Android launch screen (all versions, including the Android 12 splash API) |
+
+### Colour tokens
+
+Taken from the logo gradient. Every screen opens with a brand-gradient header with rounded bottom corners; numbers sit in colour-filled tiles.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `ink` | #0B1B3F | primary text, dark surfaces |
-| `brand` | #2448E6 | primary buttons, links, active states |
-| `brandDeep` | #13277F | gradient end on hero cards |
-| `accent` | #E8445A | logo drop, small highlights only |
-| `bg` | #F4F6FB | app background |
-| `surface` | #FFFFFF | cards |
-| `line` | #E3E8F2 | borders, dividers |
-| `textSecondary` | #5A6478 | labels |
-| `textMuted` | #8B94A7 | hints |
-| `refer` / `referBg` | #C92F3F / #FDEDEE | "refer for blood test" |
-| `ok` / `okBg` | #0E7C4A / #E7F6EE | "likely not anemic" |
-| `warn` / `warnBg` | #A15C00 / #FFF5E0 | retake, overdue |
+| `ink` | #0A1640 | primary text, dark buttons |
+| `brand` | #2647FF | primary buttons, active tab, selected chips |
+| `brandBright` / `brandDeep` | #5373FF / #0B1D8C | ends of `heroGradient` |
+| `brandNight` | #061159 | launch screen, crop screen |
+| `accent` | #F84857 | coral from the logo, crop-box corners |
+| `violet` | #6E4BFF | extra KPI colour (rates) |
+| `bg` / `surface` / `line` | #F2F4FA / #FFFFFF / #E2E7F2 | background, cards, dividers |
+| `text2` / `muted` | #545F78 / #8A93A8 | labels, hints |
+| `refer` / `referBg` | #D12339 / #FFE9EC | "refer for blood test" |
+| `ok` / `okBg` | #0E7C4A / #E2F6EC | "likely not anemic" |
+| `warn` / `warnBg` | #A15C00 / #FFF0D9 | retake, overdue |
 
-Status text colours were darkened from the first draft so each meets 4.5:1 contrast on white and on its tinted background.
+Gradients: `heroGradient` (brand), `referGradient` (red), `okGradient` (green), `warnGradient` (amber), `violetGradient`. The result screen header turns fully red or green, so the answer is clear from across the room. Status text colours meet 4.5:1 on white and on their soft background; white text sits only on the darker part of each gradient.
 
-Type: Manrope (bundled, works offline), 5 sizes (32/24/18/15/13). Spacing scale 4–8–12–16–20–24–32. Radius 14 (controls), 20 (cards), 28 (hero). Touch targets ≥ 48 dp. Status is never shown by colour alone: every status has an icon and a word.
+### Words
+
+One short line per idea. Explanations that repeated the title were removed (onboarding bodies, setup help, tip sub-lines, empty-state bodies, the English copy of the caregiver message on the result screen). The caregiver message is shown in Kinyarwanda only; the referral slip stays bilingual.
+
+### Motion
+
+Tokens `M.fast` 180 ms, `M.med` 320 ms, `M.slow` 560 ms, curve `M.emphasized` (0.2, 0, 0, 1).
+
+- Opening: the Android launch screen (night blue + white eye) hands over to a Flutter animation in which a brand gradient grows out of the logo to fill the screen, a light ring runs ahead of it, the logo lifts and the name fades in (1.8 s), then cross-fades into the first screen.
+- Page changes: new pages slide in 12% from the right while fading in; the page underneath drifts left and dims (`FadeSlidePageTransitionsBuilder`).
+- Tabs cross-fade; root changes (onboarding → setup → lock → home) fade and lift.
+- Content cards rise into place one after another (`Reveal`); headline numbers count up (`CountUp`); bars grow; the result icon pops in.
+- Onboarding: the header gradient blends to each page's colour; the illustration chips float.
+
+Type: Manrope (bundled, works offline). Spacing 4–8–12–16–20–24–32. Radius 16 (controls), 22 (cards), 30 (hero/header). Touch targets ≥ 48 dp. Status is never shown by colour alone: every status has an icon and a word.
 
 ## 9. Testing plan
 

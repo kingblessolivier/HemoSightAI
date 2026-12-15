@@ -7,7 +7,7 @@
 const Map<String, Map<String, String>> strings = {
   // ---- general
   'app_name': {'en': 'HemoSight', 'rw': 'HemoSight'},
-  'tagline': {'en': 'Anemia screening for children', 'rw': 'Gusuzuma amaraso make ku bana'},
+  'tagline': {'en': 'AI anemia screening', 'rw': 'Gusuzuma amaraso make na AI'},
   'next': {'en': 'Next', 'rw': 'Komeza'},
   'back': {'en': 'Back', 'rw': 'Subira inyuma'},
   'skip': {'en': 'Skip', 'rw': 'Simbuka'},
@@ -27,33 +27,18 @@ const Map<String, Map<String, String>> strings = {
 
   // ---- onboarding
   'ob1_title': {'en': 'Check for anemia\nwith one photo', 'rw': 'Suzuma amaraso make\nukoresheje ifoto imwe'},
-  'ob1_body': {
-    'en': 'HemoSight looks at the inside of a child\'s lower eyelid and tells you whether a blood test is needed.',
-    'rw': 'HemoSight ireba imbere mu gihenehene cyo hasi cy\'umwana, ikakubwira niba agomba gupimwa amaraso.'
-  },
+  'ob1_body': {'en': 'One eyelid photo. A clear answer.', 'rw': 'Ifoto imwe y\'igihenehene. Igisubizo kigaragara.'},
   'ob2_title': {'en': 'Take a clear photo', 'rw': 'Fata ifoto igaragara neza'},
-  'ob2_body': {
-    'en': 'Use daylight and no flash. Gently pull the lower eyelid down so the pink inner part shows.',
-    'rw': 'Koresha urumuri rw\'umunsi, nta flash. Manura buhoro igihenehene cyo hasi kugira ngo igice cy\'iroza kigaragare.'
-  },
+  'ob2_body': {'en': 'Daylight, no flash, lower eyelid pulled down.', 'rw': 'Urumuri rw\'umunsi, nta flash, igihenehene cyo hasi kimanuwe.'},
   'ob3_title': {'en': 'Private by design', 'rw': 'Ibanga ryubahirizwa'},
-  'ob3_body': {
-    'en': 'No names are asked. The photo is deleted right after the check. Everything stays on this phone and works without internet.',
-    'rw': 'Nta mazina abazwa. Ifoto isibwa ako kanya nyuma yo gusuzuma. Byose biguma kuri iyi telefone kandi bikora nta interineti.'
-  },
+  'ob3_body': {'en': 'No names. No photos kept. No internet.', 'rw': 'Nta mazina. Nta mafoto abikwa. Nta interineti.'},
   'ob4_title': {'en': 'A guide, not a diagnosis', 'rw': 'Ni ubufasha, si isuzuma rya muganga'},
-  'ob4_body': {
-    'en': 'Only a blood test confirms anemia. When in doubt, refer the child to the health centre.',
-    'rw': 'Ikizamini cy\'amaraso ni cyo cyonyine cyemeza amaraso make. Niba ushidikanya, ohereza umwana ku kigo nderabuzima.'
-  },
+  'ob4_body': {'en': 'Only a blood test confirms anemia.', 'rw': 'Ikizamini cy\'amaraso ni cyo cyonyine cyemeza.'},
 
   // ---- setup
   'setup_step': {'en': 'Step {n} of 3', 'rw': 'Intambwe {n} kuri 3'},
   'setup_area_title': {'en': 'Where do you work?', 'rw': 'Ukorera he?'},
-  'setup_area_body': {
-    'en': 'Add the villages you visit. You will pick one for each child.',
-    'rw': 'Andika imidugudu usura. Uzahitamo umwe kuri buri mwana.'
-  },
+  'setup_area_body': {'en': 'Add the villages you visit. You will pick one for each child.', 'rw': 'Andika imidugudu usura. Uzahitamo umwe kuri buri mwana.'},
   'sector': {'en': 'Sector', 'rw': 'Umurenge'},
   'cell': {'en': 'Cell', 'rw': 'Akagari'},
   'villages': {'en': 'Villages', 'rw': 'Imidugudu'},
@@ -66,16 +51,10 @@ const Map<String, Map<String, String>> strings = {
   'confirm_pin': {'en': 'Enter the same PIN again', 'rw': 'Ongera wandike uwo mubare'},
   'pin_mismatch': {'en': 'The PINs do not match. Try again.', 'rw': 'Imibare ntihura. Ongera ugerageze.'},
   'setup_sup_title': {'en': 'Supervisor PIN', 'rw': 'Umubare w\'ibanga w\'umugenzuzi'},
-  'setup_sup_body': {
-    'en': 'Hand the phone to your supervisor to choose a different 4-digit PIN. It opens the supervisor dashboard.',
-    'rw': 'Ha telefone umugenzuzi wawe ahitemo undi mubare w\'ibanga w\'imibare 4. Ufungura imbonerahamwe y\'umugenzuzi.'
-  },
+  'setup_sup_body': {'en': 'Hand the phone to your supervisor.', 'rw': 'Ha telefone umugenzuzi wawe.'},
   'sup_pin_same': {'en': 'Choose a PIN different from the health worker\'s.', 'rw': 'Hitamo umubare utandukanye n\'uw\'umujyanama.'},
   'setup_done_title': {'en': 'You are all set', 'rw': 'Byose biteguye'},
-  'setup_done_body': {
-    'en': 'HemoSight is ready. Data stays on this phone only.',
-    'rw': 'HemoSight iriteguye. Amakuru aguma kuri iyi telefone gusa.'
-  },
+  'setup_done_body': {'en': 'Data stays on this phone.', 'rw': 'Amakuru aguma kuri iyi telefone.'},
 
   // ---- lock
   'lock_title': {'en': 'Welcome back', 'rw': 'Murakaza neza'},
@@ -127,7 +106,10 @@ const Map<String, Map<String, String>> strings = {
   'tip_pull': {'en': 'Pull the lower eyelid down', 'rw': 'Manura igihenehene cyo hasi'},
   'tip_pull_sub': {'en': 'Gently, with a clean finger, so the pink part shows.', 'rw': 'Buhoro, ukoresheje urutoki rusukuye, igice cy\'iroza kigaragare.'},
   'tip_fill': {'en': 'Hold the phone close', 'rw': 'Egereza telefone'},
-  'tip_fill_sub': {'en': 'The eyelid should fill most of the photo. Tap to focus.', 'rw': 'Igihenehene kigomba kuzura igice kinini cy\'ifoto. Kanda ngo isobanuke.'},
+  'tip_fill_sub': {
+    'en': 'The eyelid should fill most of the photo. Tap to focus.',
+    'rw': 'Igihenehene kigomba kuzura igice kinini cy\'ifoto. Kanda ngo isobanuke.',
+  },
   'take_photo': {'en': 'Take photo', 'rw': 'Fata ifoto'},
   'choose_gallery': {'en': 'Choose from gallery', 'rw': 'Hitamo mu mafoto'},
   'retake_count': {'en': 'Attempt {n}', 'rw': 'Igerageza rya {n}'},
@@ -137,7 +119,7 @@ const Map<String, Map<String, String>> strings = {
   'crop_title': {'en': 'Mark the eyelid', 'rw': 'Erekana igihenehene'},
   'crop_body': {'en': 'Drag a box around the pink inner eyelid only.', 'rw': 'Shushanya agasanduku ku gice cy\'iroza cy\'imbere mu gihenehene gusa.'},
   'crop_redo': {'en': 'Draw again', 'rw': 'Ongera ushushanye'},
-  'crop_hint_empty': {'en': 'Touch and drag on the photo', 'rw': 'Kora ku ifoto ukurure'},
+  'crop_hint_empty': {'en': 'Drag a box over the pink part', 'rw': 'Shushanya agasanduku ku gice cy\'iroza'},
   'check_now': {'en': 'Check now', 'rw': 'Suzuma ubu'},
   'new_photo': {'en': 'New photo', 'rw': 'Indi foto'},
 
@@ -150,12 +132,24 @@ const Map<String, Map<String, String>> strings = {
   // ---- retake
   'retake_title': {'en': 'Please take the photo again', 'rw': 'Ongera ufate ifoto'},
   'retake_btn': {'en': 'Take again', 'rw': 'Ongera ufate'},
-  'p_box_too_small': {'en': 'The box is too small. Move closer or draw a bigger box.', 'rw': 'Agasanduku ni gato cyane. Egera cyangwa ushushanye agasanduku kanini.'},
+  'p_box_too_small': {
+    'en': 'The box is too small. Move closer or draw a bigger box.',
+    'rw': 'Agasanduku ni gato cyane. Egera cyangwa ushushanye agasanduku kanini.',
+  },
   'p_too_dark': {'en': 'The photo is too dark. Take it again in daylight.', 'rw': 'Ifoto yijimye cyane. Ongera uyifate ku manywa ahari urumuri.'},
   'p_too_bright': {'en': 'The photo is too bright. Avoid direct sun and flash.', 'rw': 'Ifoto ifite urumuri rwinshi. Irinde izuba ryinshi na flash.'},
-  'p_blurry': {'en': 'The photo is blurry. Hold the phone still and tap to focus.', 'rw': 'Ifoto ntisobanutse. Fata telefone neza utanyeganyega, ukande ngo isobanuke.'},
-  'p_no_conjunctiva': {'en': 'No inner eyelid found in the box. Pull the eyelid down and box the pink part.', 'rw': 'Nta gice cy\'imbere cy\'igihenehene kibonetse. Manura igihenehene ushushanye ku gice cy\'iroza.'},
-  'p_not_red_tissue': {'en': 'This does not look like the inner eyelid. Box only the pink part.', 'rw': 'Ibi ntibisa n\'imbere mu gihenehene. Shushanya ku gice cy\'iroza gusa.'},
+  'p_blurry': {
+    'en': 'The photo is blurry. Hold the phone still and tap to focus.',
+    'rw': 'Ifoto ntisobanutse. Fata telefone neza utanyeganyega, ukande ngo isobanuke.',
+  },
+  'p_no_conjunctiva': {
+    'en': 'No inner eyelid found in the box. Pull the eyelid down and box the pink part.',
+    'rw': 'Nta gice cy\'imbere cy\'igihenehene kibonetse. Manura igihenehene ushushanye ku gice cy\'iroza.',
+  },
+  'p_not_red_tissue': {
+    'en': 'This does not look like the inner eyelid. Box only the pink part.',
+    'rw': 'Ibi ntibisa n\'imbere mu gihenehene. Shushanya ku gice cy\'iroza gusa.',
+  },
   'p_not_an_image': {'en': 'This file is not a photo we can read.', 'rw': 'Iyi dosiye si ifoto ishobora gusomwa.'},
 
   // ---- result
@@ -168,27 +162,18 @@ const Map<String, Map<String, String>> strings = {
   'conf_medium': {'en': 'Medium', 'rw': 'Giciriritse'},
   'conf_low': {'en': 'Low: refer if unsure', 'rw': 'Gito: ohereza niba ushidikanya'},
   'next_steps': {'en': 'Next steps', 'rw': 'Ibikurikiraho'},
-  'advice_refer': {
-    'en': 'Send the child to the health centre for a haemoglobin blood test within 14 days. Show the caregiver the referral slip.',
-    'rw': 'Ohereza umwana ku kigo nderabuzima gupimwa amaraso (hemoglobine) mu minsi 14. Ereka umurezi urupapuro rw\'ubwoherezwe.'
-  },
-  'advice_ok': {
-    'en': 'No referral needed for anemia now. If the child is weak, pale or ill, follow the usual referral rules.',
-    'rw': 'Nta mpamvu yo kohereza umwana kubera amaraso make ubu. Niba umwana afite intege nke cyangwa arwaye, kurikiza amabwiriza asanzwe yo kohereza.'
-  },
+  'advice_refer': {'en': 'Blood test at the health centre within 14 days.', 'rw': 'Gupimwa amaraso ku kigo nderabuzima mu minsi 14.'},
+  'advice_ok': {'en': 'No referral for anemia needed.', 'rw': 'Nta mpamvu yo kohereza kubera amaraso make.'},
   'tell_caregiver': {'en': 'Tell the caregiver', 'rw': 'Bwira umurezi'},
   'say_refer': {
     'en': '"The check shows your child may have too little blood. Please go to the health centre for a blood test."',
-    'rw': '"Isuzuma ryerekana ko umwana wawe ashobora kuba afite amaraso make. Mujye ku kigo nderabuzima apimwe amaraso."'
+    'rw': '"Isuzuma ryerekana ko umwana wawe ashobora kuba afite amaraso make. Mujye ku kigo nderabuzima apimwe amaraso."',
   },
   'say_ok': {
     'en': '"The check shows no sign of too little blood today. Keep giving iron-rich food."',
-    'rw': '"Isuzuma ntiryerekanye amaraso make uyu munsi. Mukomeze kumuha ibiryo bikungahaye ku butare."'
+    'rw': '"Isuzuma ntiryerekanye amaraso make uyu munsi. Mukomeze kumuha ibiryo bikungahaye ku butare."',
   },
-  'note_screening': {
-    'en': 'Screening aid, not a diagnosis. Only a blood test confirms anemia.',
-    'rw': 'Ni ubufasha bwo gusuzuma, si isuzuma rya muganga. Ikizamini cy\'amaraso ni cyo cyemeza.'
-  },
+  'note_screening': {'en': 'Screening aid, not a diagnosis.', 'rw': 'Ni ubufasha bwo gusuzuma, si isuzuma rya muganga.'},
   'show_slip': {'en': 'Show referral slip', 'rw': 'Erekana urupapuro rw\'ubwoherezwe'},
   'finish': {'en': 'Finish', 'rw': 'Soza'},
   'saved_deleted': {'en': 'Saved. The photo was deleted.', 'rw': 'Byabitswe. Ifoto yasibwe.'},
@@ -200,7 +185,7 @@ const Map<String, Map<String, String>> strings = {
   'slip_title': {'en': 'Referral slip', 'rw': 'Urupapuro rw\'ubwoherezwe'},
   'slip_body': {
     'en': 'Please take this child to the health centre for a blood test (haemoglobin).',
-    'rw': 'Muzane uyu mwana ku kigo nderabuzima apimwe amaraso (hemoglobine).'
+    'rw': 'Muzane uyu mwana ku kigo nderabuzima apimwe amaraso (hemoglobine).',
   },
   'slip_code': {'en': 'Child code', 'rw': 'Kode y\'umwana'},
   'slip_no_code': {'en': 'No code', 'rw': 'Nta kode'},
@@ -215,7 +200,10 @@ const Map<String, Map<String, String>> strings = {
   'fu_overdue': {'en': 'Overdue', 'rw': 'Byarenze igihe'},
   'fu_done': {'en': 'Done', 'rw': 'Byarangiye'},
   'fu_empty': {'en': 'Nothing here', 'rw': 'Nta kintu kirimo'},
-  'fu_empty_body': {'en': 'Children you refer appear here until you record the blood-test result.', 'rw': 'Abana wohereje bagaragara hano kugeza wanditse igisubizo cy\'ikizamini cy\'amaraso.'},
+  'fu_empty_body': {
+    'en': 'Children you refer appear here until you record the blood-test result.',
+    'rw': 'Abana wohereje bagaragara hano kugeza wanditse igisubizo cy\'ikizamini cy\'amaraso.',
+  },
   'referred_on': {'en': 'Referred {d}', 'rw': 'Yoherejwe {d}'},
   'record_outcome': {'en': 'Record outcome', 'rw': 'Andika igisubizo'},
   'enter_hb': {'en': 'Blood-test result', 'rw': 'Igisubizo cy\'ikizamini cy\'amaraso'},
@@ -262,20 +250,14 @@ const Map<String, Map<String, String>> strings = {
   'sup_title': {'en': 'Supervisor dashboard', 'rw': 'Imbonerahamwe y\'umugenzuzi'},
   'sup_enter': {'en': 'Enter the supervisor PIN', 'rw': 'Andika umubare w\'ibanga w\'umugenzuzi'},
   'sup_ppv': {'en': 'Confirmed by blood test', 'rw': 'Byemejwe n\'ikizamini cy\'amaraso'},
-  'sup_ppv_note': {
-    'en': 'Share of tested referrals with Hb below 11 g/dL. Children who were not referred are not tested, so missed cases cannot be counted here.',
-    'rw': 'Igipimo cy\'aboherejwe bapimwe bafite Hb iri munsi ya 11 g/dL. Abatoherejwe ntibapimwa, bityo abatabonetse ntibashobora kubarwa hano.'
-  },
+  'sup_ppv_note': {'en': 'Tested referrals with Hb below 11 g/dL', 'rw': 'Aboherejwe bapimwe bafite Hb iri munsi ya 11 g/dL'},
   'tested_n': {'en': '{n} tested', 'rw': '{n} bapimwe'},
   'mean_hb': {'en': 'Mean Hb (tested)', 'rw': 'Hb igereranyo (abapimwe)'},
   'retake_rate': {'en': 'Photo retakes', 'rw': 'Amafoto yongeye gufatwa'},
   'retake_note': {'en': 'High values mean photo technique needs practice.', 'rw': 'Umubare munini usobanura ko gufata ifoto bikeneye imyitozo.'},
   'export_csv': {'en': 'Export CSV', 'rw': 'Sohora CSV'},
   'export_pdf': {'en': 'Export PDF report', 'rw': 'Sohora raporo ya PDF'},
-  'export_note': {
-    'en': 'Exports contain no names and no photos. You choose where to send them.',
-    'rw': 'Ibisohorwa nta mazina cyangwa amafoto birimo. Ni wowe uhitamo aho ubyohereza.'
-  },
+  'export_note': {'en': 'No names. No photos.', 'rw': 'Nta mazina. Nta mafoto.'},
   'model_in_use': {'en': 'Model in use', 'rw': 'Porogaramu ikoreshwa'},
   'kpis': {'en': 'Key numbers', 'rw': 'Imibare y\'ingenzi'},
   'quality': {'en': 'Photo quality', 'rw': 'Ubwiza bw\'amafoto'},
@@ -292,27 +274,24 @@ const Map<String, Map<String, String>> strings = {
   'delete_all': {'en': 'Delete all data', 'rw': 'Siba amakuru yose'},
   'delete_all_body': {
     'en': 'This removes every screening, follow-up and setting from this phone. It cannot be undone.',
-    'rw': 'Ibi bisiba amasuzuma yose, ikurikirana n\'igenamiterere kuri iyi telefone. Ntibishobora gusubizwa.'
+    'rw': 'Ibi bisiba amasuzuma yose, ikurikirana n\'igenamiterere kuri iyi telefone. Ntibishobora gusubizwa.',
   },
   'delete_confirm': {'en': 'Delete everything', 'rw': 'Siba byose'},
   'enter_current_pin': {'en': 'Enter your current PIN', 'rw': 'Andika umubare w\'ibanga usanzwe'},
   'pin_changed': {'en': 'PIN changed.', 'rw': 'Umubare w\'ibanga wahinduwe.'},
   'privacy': {'en': 'Privacy', 'rw': 'Ibanga'},
-  'privacy_body': {
-    'en': 'No names, no photos, no internet. Records stay on this phone until you delete them.',
-    'rw': 'Nta mazina, nta mafoto, nta interineti. Amakuru aguma kuri iyi telefone kugeza uyasibye.'
-  },
+  'privacy_body': {'en': 'Nothing leaves this phone.', 'rw': 'Nta kintu gisohoka kuri iyi telefone.'},
   'about_what': {'en': 'What it does', 'rw': 'Icyo ikora'},
   'about_what_body': {
-    'en': 'HemoSight estimates from one eyelid photo whether a child aged 6–59 months may be anemic (Hb below 11 g/dL) and should get a blood test.',
-    'rw': 'HemoSight ireba ku ifoto imwe y\'igihenehene niba umwana w\'amezi 6–59 ashobora kuba afite amaraso make (Hb iri munsi ya 11 g/dL) akwiye gupimwa amaraso.'
+    'en': 'Flags children 6–59 months who may have Hb below 11 g/dL.',
+    'rw': 'Igaragaza abana b\'amezi 6–59 bashobora kugira Hb iri munsi ya 11 g/dL.',
   },
   'about_data': {'en': 'Trained on', 'rw': 'Yigishijwe kuri'},
   'about_accuracy': {'en': 'Measured accuracy', 'rw': 'Ubunyangamugayo bwapimwe'},
   'about_limits': {'en': 'Limits', 'rw': 'Imbibi'},
   'about_limits_body': {
-    'en': 'Trained on children from Ghana; not yet tested on Rwandan children. Phone photos in poor light are less reliable. It does not replace a blood test.',
-    'rw': 'Yigishijwe ku bana bo muri Ghana; ntirageragezwa ku bana bo mu Rwanda. Amafoto afashwe nabi mu rumuri ruke ntiyizewe cyane. Ntisimbura ikizamini cy\'amaraso.'
+    'en': 'Trained on children in Ghana. Not yet tested in Rwanda. Not a blood test.',
+    'rw': 'Yigishijwe ku bana bo muri Ghana. Ntirageragezwa mu Rwanda. Ntisimbura ikizamini cy\'amaraso.',
   },
   'about_team': {'en': 'Team', 'rw': 'Itsinda'},
   'recall': {'en': 'Anemic children caught (recall)', 'rw': 'Abana bafite amaraso make babonetse'},

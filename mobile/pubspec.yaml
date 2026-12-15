@@ -70,6 +70,9 @@ flutter:
   assets:
     - assets/model/hemosight.onnx
     - assets/model/model_meta.json
+    - assets/brand/symbol_white.png
+    - assets/brand/symbol_color.png
+    - assets/brand/wordmark.png
     - assets/fonts/Manrope-Regular.ttf
     - assets/fonts/Manrope-Bold.ttf
   fonts:

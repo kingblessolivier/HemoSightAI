@@ -12,69 +12,101 @@ class AboutScreen extends StatelessWidget {
     final app = context.app;
     final tt = Theme.of(context).textTheme;
     final v = app.meta.validation;
-    Widget section(IconData icon, String title, Widget body) => Padding(
-          padding: const EdgeInsets.only(bottom: S.lg),
-          child: Panel(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [IconBadge(icon, size: 36), const SizedBox(width: S.md), Text(title, style: tt.titleMedium)]),
-              const SizedBox(height: S.md),
-              body,
-            ]),
+    Widget section(IconData icon, Gradient g, String title, Widget body, int i) => Reveal(
+      index: i,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: S.md),
+        child: Panel(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconBadge(icon, gradient: g, size: 40),
+              const SizedBox(width: S.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: tt.labelMedium),
+                    const SizedBox(height: S.xs),
+                    body,
+                  ],
+                ),
+              ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
     Widget kv(String k, String val) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(children: [Expanded(child: Text(k, style: tt.bodyMedium)), Text(val, style: tt.titleSmall)]),
-        );
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t('about'))),
-      body: ListView(padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.xxxl), children: [
-        Center(
-          child: Column(children: [
-            const Logo(size: 72),
-            const SizedBox(height: S.md),
-            Text('HemoSight AI', style: tt.headlineSmall),
-            Text(context.t('tagline'), style: tt.bodyMedium),
-            const SizedBox(height: S.xxl),
-          ]),
-        ),
-        section(Icons.remove_red_eye_rounded, context.t('about_what'), Text(context.t('about_what_body'), style: tt.bodyLarge)),
-        section(
-          Icons.dataset_rounded,
-          context.t('about_data'),
-          Text(app.meta.trainingData ?? (app.meta.standIn ? 'Development stand-in model (random weights)' : '-'), style: tt.bodyLarge),
-        ),
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(k, style: tt.bodyMedium)),
+          Text(val, style: tt.titleSmall?.copyWith(color: C.brand)),
+        ],
+      ),
+    );
+    return BrandPage(
+      title: context.t('about'),
+      header: Row(
+        children: [
+          const Logo(size: 56, tile: false),
+          const SizedBox(width: S.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'HemoSight AI',
+                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                ),
+                Text(
+                  context.t('tagline'),
+                  style: const TextStyle(color: C.onDark2, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          const Text(
+            'v1.0.0',
+            style: TextStyle(color: C.onDark2, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+      children: [
+        section(Icons.remove_red_eye_rounded, C.heroGradient, context.t('about_what'), Text(context.t('about_what_body'), style: tt.titleSmall), 0),
         if (v != null)
           section(
             Icons.analytics_rounded,
+            C.violetGradient,
             context.t('about_accuracy'),
-            Column(children: [
-              kv(context.t('recall'), pct((v['recall'] as num?)?.toDouble())),
-              kv(context.t('specificity'), pct((v['specificity'] as num?)?.toDouble())),
-              kv('AUROC', (v['auroc'] as num?)?.toStringAsFixed(2) ?? '–'),
-              const SizedBox(height: S.sm),
-              Text('Validation set, ${(v['n'] as num?)?.toInt() ?? '?'} photos (Ghana). See docs/03_model_report.md and 05_test_report.md.',
-                  style: tt.bodySmall),
-            ]),
+            Column(
+              children: [
+                kv(context.t('recall'), pct((v['recall'] as num?)?.toDouble())),
+                kv(context.t('specificity'), pct((v['specificity'] as num?)?.toDouble())),
+                kv('AUROC', (v['auroc'] as num?)?.toStringAsFixed(2) ?? '–'),
+              ],
+            ),
+            1,
           ),
-        section(Icons.warning_amber_rounded, context.t('about_limits'), Text(context.t('about_limits_body'), style: tt.bodyLarge)),
+        section(
+          Icons.dataset_rounded,
+          C.okGradient,
+          context.t('about_data'),
+          Text(app.meta.trainingData ?? (app.meta.standIn ? 'Development stand-in model' : '-'), style: tt.titleSmall),
+          2,
+        ),
+        section(Icons.warning_rounded, C.warnGradient, context.t('about_limits'), Text(context.t('about_limits_body'), style: tt.titleSmall), 3),
         section(
           Icons.groups_rounded,
+          C.referGradient,
           context.t('about_team'),
-          Text('NSENGIMANA Olivier · NIYONTEZE Alphonse · MUNEZERO Michel · NSHIMIYIMANA Thacien\nAdvanced Applied AI, PACE Institute',
-              style: tt.bodyLarge),
+          Text('NSENGIMANA Olivier · NIYONTEZE Alphonse · MUNEZERO Michel · NSHIMIYIMANA Thacien', style: tt.titleSmall),
+          4,
         ),
-        Panel(
-          child: Column(children: [
-            kv(context.t('model_in_use'), app.meta.name),
-            kv(context.t('threshold'), app.meta.threshold.toStringAsFixed(3)),
-            kv(context.t('version'), '1.0.0'),
-          ]),
-        ),
-        const SizedBox(height: S.lg),
-        Text('Font: Manrope (SIL Open Font License). Datasets: Ghana conjunctiva (Mendeley nt7r8hv2pz, CC BY 4.0), Eyes-defy-anemia (CC BY 4.0).',
-            style: tt.bodySmall, textAlign: TextAlign.center),
-      ]),
+        const SizedBox(height: S.md),
+        Text('Manrope (OFL) · Ghana conjunctiva, Eyes-defy-anemia (CC BY 4.0) · PACE Institute', style: tt.bodySmall, textAlign: TextAlign.center),
+      ],
     );
   }
 }

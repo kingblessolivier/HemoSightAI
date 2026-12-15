@@ -11,8 +11,11 @@ class Db {
 
   static Future<Db> open() async {
     final path = p.join(await getDatabasesPath(), 'hemosight.db');
-    final db = await openDatabase(path, version: 1, onCreate: (db, _) async {
-      await db.execute('''
+    final db = await openDatabase(
+      path,
+      version: 1,
+      onCreate: (db, _) async {
+        await db.execute('''
         CREATE TABLE screenings (
           id TEXT PRIMARY KEY,
           created_at INTEGER NOT NULL,
@@ -29,31 +32,30 @@ class Db {
           hb_g_dl REAL,
           outcome_at INTEGER
         )''');
-      await db.execute('CREATE INDEX idx_screenings_created ON screenings (created_at)');
-      await db.execute('CREATE INDEX idx_screenings_code ON screenings (child_code)');
-      await db.execute('''
+        await db.execute('CREATE INDEX idx_screenings_created ON screenings (created_at)');
+        await db.execute('CREATE INDEX idx_screenings_code ON screenings (child_code)');
+        await db.execute('''
         CREATE TABLE quality_events (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           created_at INTEGER NOT NULL,
           problems TEXT NOT NULL
         )''');
-    });
+      },
+    );
     return Db._(db);
   }
 
   Future<void> insert(Screening s) => _db.insert('screenings', s.toMap());
 
   Future<void> recordOutcome(String id, {double? hb, required String status}) => _db.update(
-        'screenings',
-        {'hb_g_dl': hb, 'referral_status': status, 'outcome_at': DateTime.now().millisecondsSinceEpoch},
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+    'screenings',
+    {'hb_g_dl': hb, 'referral_status': status, 'outcome_at': DateTime.now().millisecondsSinceEpoch},
+    where: 'id = ?',
+    whereArgs: [id],
+  );
 
-  Future<void> addQualityEvent(List<String> problems) => _db.insert('quality_events', {
-        'created_at': DateTime.now().millisecondsSinceEpoch,
-        'problems': problems.join(','),
-      });
+  Future<void> addQualityEvent(List<String> problems) =>
+      _db.insert('quality_events', {'created_at': DateTime.now().millisecondsSinceEpoch, 'problems': problems.join(',')});
 
   Future<List<Screening>> screenings({DateTime? from, DateTime? to}) async {
     final where = <String>[], args = <Object>[];
@@ -65,8 +67,7 @@ class Db {
       where.add('created_at < ?');
       args.add(to.millisecondsSinceEpoch);
     }
-    final rows = await _db.query('screenings',
-        where: where.isEmpty ? null : where.join(' AND '), whereArgs: args, orderBy: 'created_at DESC');
+    final rows = await _db.query('screenings', where: where.isEmpty ? null : where.join(' AND '), whereArgs: args, orderBy: 'created_at DESC');
     return rows.map(Screening.fromMap).toList();
   }
 
@@ -81,9 +82,7 @@ class Db {
       args.add(to.millisecondsSinceEpoch);
     }
     final rows = await _db.query('quality_events', where: where.isEmpty ? null : where.join(' AND '), whereArgs: args);
-    return rows
-        .map((r) => QualityEvent(DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int), (r['problems'] as String).split(',')))
-        .toList();
+    return rows.map((r) => QualityEvent(DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int), (r['problems'] as String).split(','))).toList();
   }
 
   Future<void> deleteAll() async {

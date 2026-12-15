@@ -20,67 +20,100 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
   Widget build(BuildContext context) {
     final app = context.app;
     final tt = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(context.t('fu_title'))),
-      body: FutureBuilder(
-        key: ValueKey(app.revision),
-        future: app.db.screenings(),
-        builder: (context, snap) {
-          final now = DateTime.now();
-          final referred = (snap.data ?? const <Screening>[]).where((s) => s.referred).toList();
-          final due = referred.where((s) => s.pending && !s.overdue(now)).toList();
-          final overdue = referred.where((s) => s.overdue(now)).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-          final done = referred.where((s) => !s.pending).toList();
-          final list = [due, overdue, done][_tab];
-          return ListView(padding: const EdgeInsets.fromLTRB(S.xl, S.sm, S.xl, S.xxxl), children: [
-            SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: 0, label: Text('${context.t('fu_due')} ${due.length}')),
-                ButtonSegment(value: 1, label: Text('${context.t('fu_overdue')} ${overdue.length}')),
-                ButtonSegment(value: 2, label: Text('${context.t('fu_done')} ${done.length}')),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (v) => setState(() => _tab = v.first),
-            ),
-            const SizedBox(height: S.lg),
-            if (list.isEmpty)
-              Panel(child: EmptyState(icon: Icons.assignment_turned_in_outlined, title: context.t('fu_empty'), body: context.t('fu_empty_body')))
-            else
-              for (final s in list)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: S.md),
-                  child: Panel(
-                    padding: const EdgeInsets.all(S.lg),
-                    onTap: s.pending ? () => _record(context, s) : null,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        Expanded(child: Text(s.childCode ?? context.t('slip_no_code'), style: tt.titleMedium)),
-                        OutcomePill(s),
-                      ]),
-                      const SizedBox(height: S.xs),
-                      Text(
-                        '${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t(s.sex == 'F' ? 'girl' : 'boy')} · ${s.village}',
-                        style: tt.bodySmall,
-                      ),
-                      const SizedBox(height: S.md),
-                      Row(children: [
-                        const Icon(Icons.event_rounded, size: 16, color: C.muted),
-                        const SizedBox(width: 6),
-                        Text(context.t('referred_on', args: {'d': fmtShortDate(context, s.createdAt)}), style: tt.labelMedium),
-                        const Spacer(),
-                        if (s.pending)
-                          Text(context.t('record_outcome'), style: tt.labelMedium?.copyWith(color: C.brand))
-                        else if (s.outcomeAt != null)
-                          Text(fmtShortDate(context, s.outcomeAt!), style: tt.labelMedium),
-                        if (s.pending) const Icon(Icons.chevron_right_rounded, color: C.brand, size: 20),
-                      ]),
-                    ]),
-                  ),
+    return FutureBuilder(
+      key: ValueKey(app.revision),
+      future: app.db.screenings(),
+      builder: (context, snap) {
+        final now = DateTime.now();
+        final referred = (snap.data ?? const <Screening>[]).where((s) => s.referred).toList();
+        final due = referred.where((s) => s.pending && !s.overdue(now)).toList();
+        final overdue = referred.where((s) => s.overdue(now)).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+        final done = referred.where((s) => !s.pending).toList();
+        final list = [due, overdue, done][_tab];
+        return BrandPage(
+          title: context.t('fu_title'),
+          large: true,
+          header: Row(
+            children: [
+              for (final (i, (k, n)) in [('fu_due', due.length), ('fu_overdue', overdue.length), ('fu_done', done.length)].indexed) ...[
+                if (i > 0) const SizedBox(width: S.sm),
+                Expanded(
+                  child: _TabCount(label: context.t(k), n: n, selected: _tab == i, onTap: () => setState(() => _tab = i)),
                 ),
-          ]);
-        },
-      ),
+              ],
+            ],
+          ),
+          children: [
+            AnimatedSwitcher(
+              duration: M.med,
+              switchInCurve: M.emphasized,
+              transitionBuilder: (c, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a),
+                  child: c,
+                ),
+              ),
+              child: Column(
+                key: ValueKey(_tab),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: list.isEmpty
+                    ? [
+                        Panel(
+                          child: EmptyState(icon: Icons.assignment_turned_in_rounded, title: context.t('fu_empty')),
+                        ),
+                      ]
+                    : [
+                        for (final (i, s) in list.indexed)
+                          Reveal(
+                            index: i,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: S.md),
+                              child: Panel(
+                                padding: const EdgeInsets.all(S.lg),
+                                onTap: s.pending ? () => _record(context, s) : null,
+                                child: Row(
+                                  children: [
+                                    IconBadge(
+                                      s.sex == 'F' ? Icons.face_3_rounded : Icons.face_rounded,
+                                      gradient: s.overdue(now) ? C.warnGradient : (s.pending ? C.heroGradient : C.okGradient),
+                                    ),
+                                    const SizedBox(width: S.md),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(s.childCode ?? context.t('slip_no_code'), style: tt.titleMedium),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${context.t('months_short', args: {'n': s.ageMonths})} · ${s.village} · ${fmtShortDate(context, s.createdAt)}',
+                                            style: tt.bodySmall,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          const SizedBox(height: S.sm),
+                                          OutcomePill(s),
+                                        ],
+                                      ),
+                                    ),
+                                    if (s.pending)
+                                      Container(
+                                        width: 36,
+                                        height: 36,
+                                        decoration: const BoxDecoration(color: C.brand, shape: BoxShape.circle),
+                                        child: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -135,29 +168,70 @@ class _OutcomeSheetState extends State<_OutcomeSheet> {
     final tt = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(S.xl, 0, S.xl, S.xl + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.t('enter_hb'), style: tt.headlineSmall),
-        const SizedBox(height: S.xs),
-        Text('${widget.s.childCode ?? context.t('slip_no_code')} · ${context.t('enter_hb_body')}', style: tt.bodyMedium),
-        const SizedBox(height: S.xl),
-        TextField(
-          controller: _hb,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(5)],
-          style: tt.headlineSmall,
-          decoration: InputDecoration(labelText: context.t('hb_label'), errorText: _error, suffixText: 'g/dL'),
-          onSubmitted: (_) => _save(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t('enter_hb'), style: tt.headlineSmall),
+          const SizedBox(height: S.xs),
+          Text(widget.s.childCode ?? context.t('slip_no_code'), style: tt.bodyMedium),
+          const SizedBox(height: S.xl),
+          TextField(
+            controller: _hb,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(5)],
+            style: tt.headlineSmall,
+            decoration: InputDecoration(labelText: context.t('hb_label'), errorText: _error, suffixText: 'g/dL'),
+            onSubmitted: (_) => _save(),
+          ),
+          const SizedBox(height: S.xl),
+          FilledButton(onPressed: _save, child: Text(context.t('save_result'))),
+          const SizedBox(height: S.sm),
+          OutlinedButton.icon(onPressed: _notDone, icon: const Icon(Icons.person_off_outlined), label: Text(context.t('did_not_go'))),
+        ],
+      ),
+    );
+  }
+}
+
+/// One of the three counters in the header; doubles as the tab switch.
+class _TabCount extends StatelessWidget {
+  const _TabCount({required this.label, required this.n, required this.selected, required this.onTap});
+  final String label;
+  final int n;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: M.med,
+          curve: M.curve,
+          padding: const EdgeInsets.symmetric(horizontal: S.md, vertical: S.md),
+          decoration: BoxDecoration(color: selected ? Colors.white : Colors.white.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(18)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$n',
+                style: TextStyle(color: selected ? C.brand : Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: selected ? C.ink : C.onDark2, fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: S.xl),
-        FilledButton(onPressed: _save, child: Text(context.t('save_result'))),
-        const SizedBox(height: S.sm),
-        OutlinedButton.icon(
-          onPressed: _notDone,
-          icon: const Icon(Icons.person_off_outlined),
-          label: Text(context.t('did_not_go')),
-        ),
-      ]),
+      ),
     );
   }
 }
