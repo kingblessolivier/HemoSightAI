@@ -1,0 +1,198 @@
+{
+  "cv_train": {
+    "naive_always_anemic": {
+      "n": 356.0,
+      "threshold": 0.5,
+      "tp": 197.0,
+      "fn": 0.0,
+      "fp": 159.0,
+      "tn": 0.0,
+      "recall": 1.0,
+      "precision": 0.553,
+      "f1": 0.712,
+      "specificity": 0.0,
+      "accuracy": 0.553,
+      "auroc": NaN
+    },
+    "logreg_mean_rgb": {
+      "n": 356.0,
+      "threshold": 0.5,
+      "tp": 125.0,
+      "fn": 72.0,
+      "fp": 68.0,
+      "tn": 91.0,
+      "recall": 0.635,
+      "precision": 0.648,
+      "f1": 0.641,
+      "specificity": 0.572,
+      "accuracy": 0.607,
+      "auroc": 0.636
+    },
+    "logreg_colour_ratios": {
+      "n": 356.0,
+      "threshold": 0.5,
+      "tp": 131.0,
+      "fn": 66.0,
+      "fp": 84.0,
+      "tn": 75.0,
+      "recall": 0.665,
+      "precision": 0.609,
+      "f1": 0.636,
+      "specificity": 0.472,
+      "accuracy": 0.579,
+      "auroc": 0.615
+    },
+    "mobilenetv2_frozen_logreg": {
+      "n": 356.0,
+      "threshold": 0.5,
+      "tp": 123.0,
+      "fn": 74.0,
+      "fp": 74.0,
+      "tn": 85.0,
+      "recall": 0.624,
+      "precision": 0.624,
+      "f1": 0.624,
+      "specificity": 0.535,
+      "accuracy": 0.584,
+      "auroc": 0.624
+    }
+  },
+  "val_t05": {
+    "naive_always_anemic": {
+      "n": 79.0,
+      "threshold": 0.5,
+      "tp": 48.0,
+      "fn": 0.0,
+      "fp": 31.0,
+      "tn": 0.0,
+      "recall": 1.0,
+      "precision": 0.6075949367088608,
+      "f1": 0.7559055118110236,
+      "specificity": 0.0,
+      "accuracy": 0.6075949367088608,
+      "auroc": NaN
+    },
+    "logreg_mean_rgb": {
+      "n": 79.0,
+      "threshold": 0.5,
+      "tp": 32.0,
+      "fn": 16.0,
+      "fp": 12.0,
+      "tn": 19.0,
+      "recall": 0.6666666666666666,
+      "precision": 0.7272727272727273,
+      "f1": 0.6956521739130435,
+      "specificity": 0.6129032258064516,
+      "accuracy": 0.6455696202531646,
+      "auroc": 0.633736559139785
+    },
+    "logreg_colour_ratios": {
+      "n": 79.0,
+      "threshold": 0.5,
+      "tp": 26.0,
+      "fn": 22.0,
+      "fp": 17.0,
+      "tn": 14.0,
+      "recall": 0.5416666666666666,
+      "precision": 0.6046511627906976,
+      "f1": 0.5714285714285714,
+      "specificity": 0.45161290322580644,
+      "accuracy": 0.5063291139240507,
+      "auroc": 0.5181451612903226
+    },
+    "mobilenetv2_frozen_logreg": {
+      "n": 79.0,
+      "threshold": 0.5,
+      "tp": 34.0,
+      "fn": 14.0,
+      "fp": 12.0,
+      "tn": 19.0,
+      "recall": 0.7083333333333334,
+      "precision": 0.7391304347826086,
+      "f1": 0.723404255319149,
+      "specificity": 0.6129032258064516,
+      "accuracy": 0.6708860759493671,
+      "auroc": 0.739247311827957
+    }
+  },
+  "val_ci": {
+    "naive_always_anemic": {
+      "recall_95ci": NaN,
+      "f1_95ci": NaN,
+      "auroc_95ci": NaN
+    },
+    "logreg_mean_rgb": {
+      "recall_95ci": "0.53-0.79",
+      "f1_95ci": "0.58-0.79",
+      "auroc_95ci": "0.51-0.76"
+    },
+    "logreg_colour_ratios": {
+      "recall_95ci": "0.40-0.68",
+      "f1_95ci": "0.44-0.68",
+      "auroc_95ci": "0.39-0.64"
+    },
+    "mobilenetv2_frozen_logreg": {
+      "recall_95ci": "0.57-0.83",
+      "f1_95ci": "0.61-0.81",
+      "auroc_95ci": "0.62-0.84"
+    }
+  },
+  "val_recall80_threshold": {
+    "logreg_mean_rgb": {
+      "n": 79.0,
+      "threshold": 0.448,
+      "tp": 38.0,
+      "fn": 10.0,
+      "fp": 20.0,
+      "tn": 11.0,
+      "recall": 0.792,
+      "precision": 0.655,
+      "f1": 0.717,
+      "specificity": 0.355,
+      "accuracy": 0.62,
+      "auroc": 0.634
+    },
+    "logreg_colour_ratios": {
+      "n": 79.0,
+      "threshold": 0.429,
+      "tp": 37.0,
+      "fn": 11.0,
+      "fp": 25.0,
+      "tn": 6.0,
+      "recall": 0.771,
+      "precision": 0.597,
+      "f1": 0.673,
+      "specificity": 0.194,
+      "accuracy": 0.544,
+      "auroc": 0.518
+    },
+    "mobilenetv2_frozen_logreg": {
+      "n": 79.0,
+      "threshold": 0.22,
+      "tp": 42.0,
+      "fn": 6.0,
+      "fp": 16.0,
+      "tn": 15.0,
+      "recall": 0.875,
+      "precision": 0.724,
+      "f1": 0.792,
+      "specificity": 0.484,
+      "accuracy": 0.722,
+      "auroc": 0.739
+    },
+    "naive_always_anemic": {
+      "n": 79.0,
+      "threshold": 0.5,
+      "tp": 48.0,
+      "fn": 0.0,
+      "fp": 31.0,
+      "tn": 0.0,
+      "recall": 1.0,
+      "precision": 0.608,
+      "f1": 0.756,
+      "specificity": 0.0,
+      "accuracy": 0.608,
+      "auroc": NaN
+    }
+  }
+}

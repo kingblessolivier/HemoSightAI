@@ -1,0 +1,54 @@
+{
+  "model": "hemosight_mobilenet_v2",
+  "backbone": "mobilenet_v2",
+  "weights_file": "hemosight_mobilenet_v2.pt",
+  "created": "2026-12-15",
+  "input": {
+    "height": 128,
+    "width": 384,
+    "preprocessing": "hemosight.preprocess.prepare_conjunctiva + ImageNet normalisation",
+    "tta": "mean of 4 flips"
+  },
+  "threshold": 0.46261900663375854,
+  "threshold_rule": "highest threshold with anemic recall >= 0.80 on the validation set",
+  "train_config": {
+    "backbone": "mobilenet_v2",
+    "epochs": 20,
+    "batch_size": 32,
+    "lr_head": 0.001,
+    "lr_backbone": 0.0002,
+    "weight_decay": 0.0001,
+    "trainable_last_blocks": 4,
+    "dropout": 0.3,
+    "brightness": 0.1,
+    "seed": 42
+  },
+  "selected_epoch": 11,
+  "training_data": "Ghana conjunctiva nt7r8hv2pz, 356 unique photos (train split), children under 5",
+  "validation": {
+    "n": 79.0,
+    "threshold": 0.463,
+    "tp": 39.0,
+    "fn": 9.0,
+    "fp": 15.0,
+    "tn": 16.0,
+    "recall": 0.812,
+    "precision": 0.722,
+    "f1": 0.765,
+    "specificity": 0.516,
+    "accuracy": 0.696,
+    "auroc": 0.696,
+    "recall_95ci": "0.70-0.91",
+    "f1_95ci": "0.67-0.85",
+    "auroc_95ci": "0.58-0.81"
+  },
+  "cv_oof_auroc": {
+    "mobilenet_v2": 0.6825016760846663,
+    "efficientnet_b0": 0.7060307122561698
+  },
+  "limitations": [
+    "Trained on children from Ghana only; not validated on Rwandan children.",
+    "Input must be a cut-out of the palpebral conjunctiva (see decision D5).",
+    "Screening aid only: a blood test is needed to confirm anemia."
+  ]
+}

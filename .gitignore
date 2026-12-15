@@ -1,0 +1,41 @@
+# Data: never commit images (CP-AnemiC/Ghana/Eyes-defy licences; size)
+data/raw/
+data/processed/**/*.png
+data/processed/**/*.jpg
+data/interim/
+*.zip
+
+# Models and run outputs (large binaries)
+models/*.pt
+models/*.pth
+runs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# App uploads (photos are deleted after prediction; never commit any)
+app/media/
+app/db.sqlite3
+
+# Local editor / agent config
+.claude/settings.local.json
+
+# Mobile app: dataset-derived test fixtures and model weights are not committed (D6).
+# Re-create with scripts/make_mobile_fixtures.py and scripts/export_onnx.py.
+mobile/test/fixtures/
+mobile/assets/model/hemosight.onnx
+
+# Editor / agent tool settings with machine-specific paths
+.cursor/
+.gemini/
+.vscode/
+.agents/
+
+# Figures that show dataset photos (dataset images are not re-shared; numbers-only figures are committed)
+reports/figures/01_samples_by_subset.png
+reports/figures/01_near_duplicate_pairs.png
+reports/figures/01_mixed_label_pairs.png
+reports/figures/04_errors.png

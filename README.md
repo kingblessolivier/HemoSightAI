@@ -1,0 +1,47 @@
+# HemoSight AI
+
+A web tool that looks at a photo of a child's inner lower eyelid (conjunctiva) and says whether the child is **likely anemic** and should be sent for a blood test. It is a screening aid for community health workers. It does not diagnose: only a blood test confirms anemia.
+
+Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Olivier, NIYONTEZE Alphonse, MUNEZERO Michel, NSHIMIYIMANA Thacien.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `data/raw/` | Downloaded datasets, never edited and never committed (see `.gitignore`). |
+| `data/processed/` | Cleaned tables and the fixed train/validation/test split (CSV). |
+| `src/hemosight/` | Shared Python code used by notebooks and the app. |
+| `notebooks/` | One repeatable notebook per stage, numbered in the order they run. |
+| `models/` | Trained model weights and their settings (weights are not committed). |
+| `reports/figures/` | Plots produced by the notebooks. |
+| `app/` | Django web app and prediction API. |
+| `scripts/` | Stand-alone checks, e.g. `eval_segmentation.py` (app segmentation vs hand masks). |
+| `docs/` | Written documentation of every stage, plus the decisions log. |
+
+## Documentation
+
+1. [docs/decisions_log.md](docs/decisions_log.md): every decision, with date, reason and alternatives.
+2. [docs/01_data_quality_log.md](docs/01_data_quality_log.md): what we checked in the data, what we found, what we changed.
+3. [docs/02_baseline_report.md](docs/02_baseline_report.md): naive and colour baselines and the first CNN.
+4. `docs/03_model_report.md`: model choice, training, threshold, final test results.
+5. [docs/04_api.md](docs/04_api.md): the prediction API and the web app, quality checks, segmentation accuracy, privacy, how to run.
+6. `docs/05_test_report.md`: tests with new photos and in different light.
+
+## Setup (Windows, CPU only)
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+.venv/Scripts/python -m pip install -r requirements.txt
+```
+
+## Data
+
+The datasets are not in this repository. Download them into `data/raw/` with these folder names:
+
+| Folder | Source | Licence |
+| --- | --- | --- |
+| `data/raw/ghana_conjunctiva_nt7r8hv2pz/` | Appiahene, Asare, Donkoh (2022), *Application of Machine Learning in Detecting Iron Deficiency Anemia Using Conjunctiva image Dataset from Ghana*, Mendeley Data v1, doi:10.17632/nt7r8hv2pz.1 | CC BY 4.0 |
+| `data/raw/eyes_defy_anemia/` | Dimauro et al. (2022), *Eyes-defy-anemia*, IEEE DataPort, doi:10.21227/t5s2-4j73 (Kaggle mirror `harshwardhanfartale/eyes-defy-anemia`, version 1) | CC BY 4.0 |
+
+Then run the notebooks in order, starting with `notebooks/01_data_cleaning_and_split.ipynb`.

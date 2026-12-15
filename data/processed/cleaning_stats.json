@@ -1,0 +1,28 @@
+{
+  "files": 4262,
+  "unique_photos": 514,
+  "groups": 472,
+  "near_dup_pairs_le6": 48,
+  "multi_id_photos": 9,
+  "label_conflicts_exact": 0,
+  "excluded": 2,
+  "small_photos": 38,
+  "split": {
+    "train": {
+      "photos": 356,
+      "anemic": 197,
+      "anemic_share": 0.553
+    },
+    "val": {
+      "photos": 79,
+      "anemic": 48,
+      "anemic_share": 0.608
+    },
+    "test": {
+      "photos": 77,
+      "anemic": 45,
+      "anemic_share": 0.584
+    }
+  },
+  "eyes_defy_usable": 215
+}
