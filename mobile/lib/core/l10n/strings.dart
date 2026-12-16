@@ -67,6 +67,10 @@ const Map<String, Map<String, String>> strings = {
   'nav_followups': {'en': 'Follow-ups', 'rw': 'Gukurikirana'},
   'nav_history': {'en': 'History', 'rw': 'Amateka'},
   'nav_insights': {'en': 'Insights', 'rw': 'Imibare'},
+  'nav_me': {'en': 'Me', 'rw': 'Njye'},
+  'me_role': {'en': 'Community health worker', 'rw': 'Umujyanama w\'ubuzima'},
+  'home_question': {'en': 'Ready to screen a child?', 'rw': 'Witeguye gusuzuma umwana?'},
+  'reports': {'en': 'Reports', 'rw': 'Raporo'},
 
   // ---- home
   'greet_morning': {'en': 'Good morning', 'rw': 'Mwaramutse'},
@@ -193,6 +197,41 @@ const Map<String, Map<String, String>> strings = {
   'slip_go_before': {'en': 'Go before', 'rw': 'Mujyeyo mbere ya'},
   'slip_reason': {'en': 'Reason', 'rw': 'Impamvu'},
   'slip_reason_text': {'en': 'Possible anemia (eyelid screening)', 'rw': 'Ashobora kuba afite amaraso make (isuzuma ry\'igihenehene)'},
+
+  'slip_lang': {'en': 'Slip language', 'rw': 'Ururimi rw\'urupapuro'},
+  'share_slip': {'en': 'Share or print slip (PDF)', 'rw': 'Ohereza cyangwa usohore urupapuro (PDF)'},
+  'slip_child': {'en': 'Child', 'rw': 'Umwana'},
+  'slip_bring': {'en': 'Bring this paper to the health centre.', 'rw': 'Muzane uru rupapuro ku kigo nderabuzima.'},
+  'slip_no_photo': {'en': 'No photo of the child was kept.', 'rw': 'Nta foto y\'umwana yabitswe.'},
+
+  // ---- PDF report
+  'rep_title': {'en': 'Supervisor report', 'rw': 'Raporo y\'umugenzuzi'},
+  'rep_generated': {'en': 'Generated {d}', 'rw': 'Yakozwe ku wa {d}'},
+  'rep_summary': {'en': 'Summary', 'rw': 'Incamake'},
+  'rep_fu_done': {'en': 'Follow-up done', 'rw': 'Ikurikirana ryakozwe'},
+  'rep_rate': {'en': 'Referral rate', 'rw': 'Igipimo cyo kohereza'},
+  'rep_confirmed': {'en': 'Confirmed by blood test', 'rw': 'Byemejwe n\'ikizamini cy\'amaraso'},
+  'rep_confirmed_of': {'en': 'of {n} tested', 'rw': 'kuri {n} bapimwe'},
+  'rep_mean_hb': {'en': 'Mean Hb of tested', 'rw': 'Hb ugereranyije'},
+  'rep_retakes': {'en': 'Photo retakes', 'rw': 'Amafoto yongeye gufatwa'},
+  'rep_overdue': {'en': 'Overdue follow-ups', 'rw': 'Ibyarenze igihe'},
+  'rep_by_age': {'en': 'By age group (months)', 'rw': 'Ukurikije imyaka (amezi)'},
+  'rep_by_sex': {'en': 'By sex', 'rw': 'Ukurikije igitsina'},
+  'rep_by_village': {'en': 'By village', 'rw': 'Ukurikije umudugudu'},
+  'rep_by_centre': {'en': 'By health centre', 'rw': 'Ukurikije ikigo nderabuzima'},
+  'rep_signs': {'en': 'Signs reported at screening', 'rw': 'Ibimenyetso byavuzwe'},
+  'rep_group': {'en': 'Group', 'rw': 'Itsinda'},
+  'rep_to_follow': {'en': 'Children to follow up ({n})', 'rw': 'Abana bo gukurikirana ({n})'},
+  'rep_place': {'en': 'Village / isibo', 'rw': 'Umudugudu / isibo'},
+  'rep_late': {'en': 'late', 'rw': 'byarenze'},
+  'rep_not_recorded': {'en': 'Not recorded', 'rw': 'Ntibyanditswe'},
+  'rep_page': {'en': 'Page {n} of {s}', 'rw': 'Ipaji {n} kuri {s}'},
+  'rep_foot_model': {
+    'en': 'Model {s}, referral threshold {n}. Screening aid only: a blood test confirms anemia. Children not referred are not tested, so missed cases are not counted.',
+    'rw': 'Porogaramu {s}, urugero rwo kohereza {n}. Ni ubufasha bwo gusuzuma gusa: ikizamini cy\'amaraso ni cyo cyemeza. Abana batoherejwe ntibapimwa, bityo abatabonetse ntibabarwa.',
+  },
+  'rep_foot_names': {'en': 'Contains child names: keep private. Never photos or phone numbers.', 'rw': 'Irimo amazina y\'abana: yigumane mu ibanga. Nta mafoto cyangwa nimero za telefone.'},
+  'rep_foot_nonames': {'en': 'No names, photos or phone numbers.', 'rw': 'Nta mazina, amafoto cyangwa nimero za telefone.'},
 
   // ---- follow-ups
   'fu_title': {'en': 'Follow-ups', 'rw': 'Gukurikirana'},

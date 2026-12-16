@@ -22,6 +22,7 @@ Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Oliv
 
 ## Documentation
 
+0. [docs/00_project_walkthrough.md](docs/00_project_walkthrough.md): the whole project in one document, from dataset download to API and phone app (for explaining it to the team).
 1. [docs/decisions_log.md](docs/decisions_log.md): every decision, with date, reason and alternatives.
 2. [docs/01_data_quality_log.md](docs/01_data_quality_log.md): what we checked in the data, what we found, what we changed.
 3. [docs/02_baseline_report.md](docs/02_baseline_report.md): naive and colour baselines and the first CNN.

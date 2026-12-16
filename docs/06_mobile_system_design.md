@@ -42,9 +42,9 @@ HemoSight for phones is a Flutter app for Android. It runs the anemia model, the
                           │          referral slip shown to caregiver
                           │
                           ├─► Follow-ups: referred children ─► enter blood-test Hb or "did not go"
-                          ├─► History: all screenings, search by child code
-                          ├─► Insights: own monthly totals
-                          └─► Supervisor (2nd PIN) ─► dashboard ─► export CSV / PDF (share sheet)
+                          ├─► Children: all screenings, search by name, code or village
+                          ├─► Me: work area, language, PINs, Insights, Supervisor (2nd PIN)
+                          └─► Supervisor ─► dashboard ─► export CSV / PDF (share sheet)
 ```
 
 The pipeline in step 4 is a line-by-line port of the Python reference (`src/hemosight/segment.py`, `preprocess.py`) to Dart (`mobile/lib/core/pipeline/`). The ONNX graph contains normalisation, the CNN, sigmoid and 4-flip test-time augmentation, so the phone only has to deliver the 128 × 384 RGB letter-box (see `scripts/export_onnx.py`, which checks ONNX against PyTorch).
@@ -61,19 +61,19 @@ The Django web app and JSON API (`docs/04_api.md`) remain the reference implemen
 | 2 | Onboarding (4 pages, first launch only) | (a) What HemoSight does: screening, not diagnosis. (b) How to take the photo: daylight, no flash, pull the lower eyelid down, fill the frame. (c) Privacy: photos deleted at once, data never leaves the phone. (d) A blood test always decides; refer when in doubt. |
 | 3 | Setup | Work area: pick the cell from the Rwanda location list (province → district → sector → cell, D27), tick the villages covered (or type one that is missing), add the health centres children are sent to; create the 4-digit app PIN; create the supervisor PIN (entered by the supervisor). |
 | 4 | Lock | PIN pad on every launch and after 5 minutes in the background. |
-| 5 | Home (CHW dashboard) | Brand header with date, greeting and cell; a white card overlapping it with this month's screened / referred / follow-up done and the "New screening" button; quick actions (Follow-ups with a due-count badge, Children, Insights, Supervisor); last 5 screenings. |
+| 5 | Home (CHW dashboard) | Brand header: cell and date, greeting, follow-ups bell with a due-count badge. A white card overlapping the header: one line with this month's screened / referred, the question "Ready to screen a child?" and a field-like "New screening" button with an arrow. One bordered card of quick actions (Follow-ups, Children, Insights, Reports). Last 5 screenings with "See all". Bottom navigation: Home, Follow-ups, Children, Me (D28). |
 | 6 | New screening: child | Child: name and child code (both optional), age stepper 6–59 months, sex. Home: village pills from setup or "Other place" (any village in Rwanda, by drill-down or search), isibo or landmark, caregiver phone (optional, never exported). Health centre: pills from setup plus "Add". Signs today: pale palms, tired or weak, fever this week, dewormed in 6 months, takes iron (D25). |
 | 7 | New screening: photo guide + capture | Three picture tips, then camera or gallery. |
 | 8 | New screening: crop | Photo with a draggable box; hint "only the pink inner eyelid". |
 | 9 | Analysing | Progress with the three steps (checking photo, finding eyelid, assessing). |
 | 10 | Retake | Which problem, how to fix it, "Take again". Counted as a quality event. |
-| 11 | Result | Status card (refer / not refer), confidence bar, advice in the chosen language plus the other language, "screening not diagnosis" note; buttons "Show referral slip" and "Done". |
-| 12 | Referral slip | Child name (if given), child code, screening date, "go before" date, health centre, "Go to the health centre for a blood test (Hb) within 14 days"; shown to the caregiver. |
+| 11 | Result | Status card (refer / not refer), confidence bar, next steps, what to tell the caregiver, "screening aid, not a diagnosis" note; buttons "Show referral slip" and "Finish". All text in the app's chosen language (D29). |
+| 12 | Referral slip | Opens in the app's language; a switch (English / Kinyarwanda) changes the slip alone to the caregiver's language. Shows child name (if given), child code, age, sex, village, screening date, "go before" date, health centre and what to do. "Share or print slip (PDF)" makes a one-page A5 PDF in that language and opens the share sheet (WhatsApp, Bluetooth, print, save to files). Never the photo or the caregiver's phone (D29). |
 | 13 | Follow-ups | Referred children: due, overdue (> 14 days), done. Each card shows name, age, referral date, village and isibo, health centre and a Call button (opens the dialer). Enter Hb (g/dL) from the blood test, or mark "did not go". |
-| 14 | History | All screenings, newest first, grouped by day; search by name, code or village; filter by result. |
+| 14 | Children (tab) | All screenings, newest first, grouped by day; search by name, code or village; filter by result. |
 | 15 | Insights (CHW) | This month vs last month, referral rate, follow-up completion, by age group and sex. |
 | 16 | Supervisor dashboard (PIN) | See section 5. |
-| 17 | Settings | Language, work area (same form as setup), supervisor dashboard, change PINs, about, privacy, delete all data. |
+| 17 | Me (tab) | Tall brand header with an avatar circle, role and cell. Grouped list cards: work area, language, change PIN; Insights, supervisor dashboard, change supervisor PIN; about, privacy, delete all data (D28). |
 | 18 | About | What the model was trained on, measured accuracy (from `model_meta.json`), limits, team, licences. |
 
 ## 5. Dashboards and indicators
@@ -200,7 +200,7 @@ Red and green appear only for results and outcomes; the result header turns soli
 
 ### Words
 
-One short line per idea. Optional fields say "(optional)" in the label instead of a help line. The caregiver message on the result screen is in Kinyarwanda only; the referral slip stays bilingual.
+One short line per idea. Optional fields say "(optional)" in the label instead of a help line. Every screen, the caregiver message, the referral slip and the PDF report follow the language the user chose; only the referral slip can be switched on its own, for a caregiver who prefers the other language (D29).
 
 ### Motion
 

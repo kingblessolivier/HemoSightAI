@@ -215,12 +215,13 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                               Period.threeMonths: 'period_3m',
                               Period.all: 'period_all',
                             }[_period]!,
-                            lang: 'en',
                           ),
                           area: [app.district, app.sector, app.cell].where((e) => e.isNotEmpty).join(', '),
                           model: app.meta.name,
                           threshold: app.meta.threshold,
                           names: _names,
+                          tr: (k, {args}) => app.t(k, args: args),
+                          date: (d) => fmtDate(context, d),
                         );
                       } finally {
                         if (mounted) setState(() => _exporting = false);

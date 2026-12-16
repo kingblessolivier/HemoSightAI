@@ -13,8 +13,11 @@ const _monthsRw = ['Mut', 'Gas', 'Wer', 'Mat', 'Gic', 'Kam', 'Nya', 'Kan', 'Nze'
 const _daysEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _daysRw = ['Kwa 1', 'Kwa 2', 'Kwa 3', 'Kwa 4', 'Kwa 5', 'Kwa 6', 'Cyu'];
 
-String fmtDate(BuildContext context, DateTime d) {
-  final m = (context.app.lang == 'rw' ? _monthsRw : _monthsEn)[d.month - 1];
+String fmtDate(BuildContext context, DateTime d) => fmtDateIn(context.app.lang, d);
+
+/// Date in [lang], for text that does not follow the app language (e.g. a slip).
+String fmtDateIn(String lang, DateTime d) {
+  final m = (lang == 'rw' ? _monthsRw : _monthsEn)[d.month - 1];
   return '${d.day} $m ${d.year}';
 }
 

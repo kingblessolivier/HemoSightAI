@@ -1,72 +1,99 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../app_state.dart';
 import '../../core/security/pin.dart';
 import '../../core/theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../insights/insights_screen.dart';
 import '../supervisor/supervisor_screen.dart';
 import '../setup/area_form.dart';
-import 'about_screen.dart';
+import '../settings/about_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+/// "Me" tab: the health worker's profile, settings, reports and privacy, as grouped
+/// list cards under a tall brand header with an avatar (reference layout, D28).
+class MeScreen extends StatelessWidget {
+  const MeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    return BrandPage(
-      title: context.t('settings_title'),
-      children: [
-        Reveal(
-          child: ListCard(children: [
-            ListRow(icon: Icons.translate_rounded, title: context.t('language'), trailing: const LangToggle()),
-            ListRow(
-              icon: Icons.map_outlined,
-              title: context.t('work_area'),
-              sub: [app.cell, app.sector, app.villages.join(', ')].where((e) => e.isNotEmpty).join(' · '),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const _WorkAreaScreen())),
+    final area = [app.cell, app.sector].where((e) => e.isNotEmpty).join(', ');
+    void open(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: CustomScrollView(slivers: [
+          SliverToBoxAdapter(
+            child: BrandHeader(
+              bottomPadding: S.xxl,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(S.xxl, S.xxl, S.xxl, 0),
+                child: Row(children: [
+                  Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), shape: BoxShape.circle),
+                    child: const Icon(Icons.person_outline_rounded, color: Colors.white, size: 44),
+                  ),
+                  const SizedBox(width: S.lg),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(context.t('me_role'),
+                          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                      if (area.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(area, style: const TextStyle(color: C.onDark2, fontSize: 16, fontWeight: FontWeight.w600)),
+                      ],
+                    ]),
+                  ),
+                ]),
+              ),
             ),
-          ]),
-        ),
-        const SizedBox(height: S.lg),
-        Reveal(
-          index: 1,
-          child: ListCard(children: [
-            ListRow(
-              icon: Icons.admin_panel_settings_outlined,
-              title: context.t('supervisor_area'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupervisorScreen())),
-            ),
-            ListRow(icon: Icons.lock_reset_rounded, title: context.t('change_pin'), onTap: () => _changePin(context, PinKind.worker)),
-            ListRow(icon: Icons.key_outlined, title: context.t('change_sup_pin'), onTap: () => _changePin(context, PinKind.supervisor)),
-          ]),
-        ),
-        const SizedBox(height: S.lg),
-        Reveal(
-          index: 2,
-          child: ListCard(children: [
-            ListRow(
-              icon: Icons.info_outline_rounded,
-              title: context.t('about'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
-            ),
-            ListRow(icon: Icons.shield_outlined, title: context.t('privacy'), sub: context.t('privacy_body'), color: C.ok),
-          ]),
-        ),
-        const SizedBox(height: S.lg),
-        Reveal(
-          index: 3,
-          child: ListCard(children: [
-            ListRow(
-              icon: Icons.delete_outline_rounded,
-              title: context.t('delete_all'),
-              color: C.refer,
-              titleColor: C.refer,
-              onTap: () => _deleteAll(context),
-            ),
-          ]),
-        ),
-      ],
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(S.lg, S.lg, S.lg, S.xxxl),
+            sliver: SliverList.list(children: [
+              Reveal(
+                child: ListCard(children: [
+                  ListRow(
+                    icon: Icons.map_outlined,
+                    title: context.t('work_area'),
+                    sub: app.villages.join(', '),
+                    onTap: () => open(const _WorkAreaScreen()),
+                  ),
+                  ListRow(icon: Icons.translate_rounded, title: context.t('language'), trailing: const LangToggle()),
+                  ListRow(icon: Icons.lock_reset_rounded, title: context.t('change_pin'), onTap: () => _changePin(context, PinKind.worker)),
+                ]),
+              ),
+              const SizedBox(height: S.lg),
+              Reveal(
+                index: 1,
+                child: ListCard(children: [
+                  ListRow(icon: Icons.insights_outlined, title: context.t('nav_insights'), onTap: () => open(const InsightsScreen())),
+                  ListRow(icon: Icons.description_outlined, title: context.t('supervisor_area'), onTap: () => open(const SupervisorScreen())),
+                  ListRow(icon: Icons.key_outlined, title: context.t('change_sup_pin'), onTap: () => _changePin(context, PinKind.supervisor)),
+                ]),
+              ),
+              const SizedBox(height: S.lg),
+              Reveal(
+                index: 2,
+                child: ListCard(children: [
+                  ListRow(icon: Icons.info_outline_rounded, title: context.t('about'), onTap: () => open(const AboutScreen())),
+                  ListRow(icon: Icons.shield_outlined, title: context.t('privacy'), sub: context.t('privacy_body')),
+                  ListRow(
+                    icon: Icons.delete_outline_rounded,
+                    title: context.t('delete_all'),
+                    color: C.refer,
+                    titleColor: C.refer,
+                    onTap: () => _deleteAll(context),
+                  ),
+                ]),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 

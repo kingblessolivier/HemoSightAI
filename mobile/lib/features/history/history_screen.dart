@@ -39,7 +39,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         }
         var n = 0;
         return BrandPage(
-          title: context.t('history_title'),
+          title: context.t('children'),
           header: HeaderSearch(hint: context.t('search_code'), onChanged: (v) => setState(() => _q = v.trim())),
           children: [
             PillRow(children: [
@@ -48,14 +48,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ]),
             const SizedBox(height: S.sm),
             if (items.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: S.lg),
-                child: Panel(
-                  child: EmptyState(
-                    icon: Icons.manage_search_rounded,
-                    title: context.t(snap.data?.isEmpty ?? true ? 'no_screenings' : 'no_results'),
-                  ),
-                ),
+              EmptyState(
+                icon: Icons.manage_search_rounded,
+                title: context.t(snap.data?.isEmpty ?? true ? 'no_screenings' : 'no_results'),
               ),
             for (final e in groups.entries)
               Reveal(

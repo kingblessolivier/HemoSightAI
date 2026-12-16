@@ -43,7 +43,6 @@ class _ResultScreenState extends State<ResultScreen> {
   @override
   Widget build(BuildContext context) {
     final s = widget.screening;
-    final app = context.app;
     final tt = Theme.of(context).textTheme;
     final refer = s.referred;
     final conf = confidenceOf(s.probability, s.threshold);
@@ -173,19 +172,10 @@ class _ResultScreenState extends State<ResultScreen> {
                       const IconBadge(Icons.record_voice_over_outlined, size: 40),
                       const SizedBox(width: S.md),
                       Expanded(child: Text(context.t('tell_caregiver'), style: tt.titleSmall)),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: C.brandSoft, borderRadius: BorderRadius.circular(40)),
-                        child: const Text(
-                          'RW',
-                          style: TextStyle(color: C.brand, fontWeight: FontWeight.w800, fontSize: 12),
-                        ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: S.md),
-                  // Caregivers are addressed in Kinyarwanda.
-                  Text(app.t(refer ? 'say_refer' : 'say_ok', lang: 'rw'), style: tt.bodyLarge),
+                  Text(context.t(refer ? 'say_refer' : 'say_ok'), style: tt.bodyLarge),
                 ],
               ),
             ),
