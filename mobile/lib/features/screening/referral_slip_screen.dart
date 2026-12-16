@@ -21,13 +21,13 @@ class ReferralSlipScreen extends StatelessWidget {
       bottom: FilledButton(onPressed: () => Navigator.popUntil(context, (r) => r.isFirst), child: Text(context.t('finish'))),
       children: [
         Container(
-          decoration: BoxDecoration(color: C.surface, borderRadius: R.heroR, boxShadow: Shadows.card),
+          decoration: BoxDecoration(color: C.surface, borderRadius: R.heroR, border: Border.all(color: C.line)),
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.all(S.xl),
                 decoration: const BoxDecoration(
-                  gradient: C.referGradient,
+                  color: C.refer,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(R.hero)),
                 ),
                 child: Row(
@@ -57,9 +57,13 @@ class ReferralSlipScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(both('slip_code'), style: tt.labelMedium),
+                    if (s.childName?.isNotEmpty ?? false) ...[
+                      Text(s.childName!, style: const TextStyle(color: C.ink, fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                      const SizedBox(height: S.lg),
+                    ],
+                    Text(both('slip_code'), style: tt.labelSmall),
                     const SizedBox(height: S.xs),
-                    Text(s.childCode ?? app.t('slip_no_code'), style: tt.displaySmall?.copyWith(fontSize: 36, letterSpacing: 1)),
+                    Text(s.childCode ?? app.t('slip_no_code'), style: const TextStyle(color: C.ink, fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 1)),
                     const SizedBox(height: S.xl),
                     Row(
                       children: [
@@ -71,6 +75,10 @@ class ReferralSlipScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (s.healthCentre?.isNotEmpty ?? false) ...[
+                      const SizedBox(height: S.lg),
+                      _Field(label: both('health_centre'), value: s.healthCentre!),
+                    ],
                     const SizedBox(height: S.lg),
                     _Field(
                       label: both('slip_reason'),
@@ -84,7 +92,7 @@ class ReferralSlipScreen extends StatelessWidget {
                     Text(app.t('slip_body', lang: 'en'), style: tt.bodyMedium),
                     const SizedBox(height: S.lg),
                     Text(
-                      '${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t(s.sex == 'F' ? 'girl' : 'boy')} · ${s.village}',
+                      '${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t(s.sex == 'F' ? 'girl' : 'boy')} · ${s.village}${s.isibo?.isNotEmpty ?? false ? ' · ${s.isibo}' : ''}',
                       style: tt.bodySmall,
                     ),
                   ],

@@ -51,15 +51,31 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  String get province => prefs.getString('province') ?? '';
+  String get district => prefs.getString('district') ?? '';
   String get sector => prefs.getString('sector') ?? '';
   String get cell => prefs.getString('cell') ?? '';
   List<String> get villages => prefs.getStringList('villages') ?? const [];
-  Future<void> setArea({required String sector, required String cell, required List<String> villages}) async {
+  Future<void> setArea({String province = '', String district = '', required String sector, required String cell, required List<String> villages}) async {
+    await prefs.setString('province', province);
+    await prefs.setString('district', district);
     await prefs.setString('sector', sector);
     await prefs.setString('cell', cell);
     await prefs.setStringList('villages', villages);
     notifyListeners();
   }
+
+  /// 'District / Sector / Cell' of the worker's own area.
+  String get areaPath => [district, sector, cell].where((e) => e.isNotEmpty).join(' / ');
+
+  List<String> get healthCentres => prefs.getStringList('health_centres') ?? const [];
+  Future<void> setHealthCentres(List<String> v) async {
+    await prefs.setStringList('health_centres', v);
+    notifyListeners();
+  }
+
+  String? get lastCentre => prefs.getString('last_centre');
+  Future<void> setLastCentre(String v) => prefs.setString('last_centre', v);
 
   String? get lastVillage => prefs.getString('last_village');
   Future<void> setLastVillage(String v) => prefs.setString('last_village', v);

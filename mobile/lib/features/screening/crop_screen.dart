@@ -106,7 +106,7 @@ class _CropScreenState extends State<CropScreen> {
                           Center(
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(gradient: C.heroGradient, borderRadius: BorderRadius.circular(40), boxShadow: Shadows.hero),
+                              decoration: BoxDecoration(color: C.brand, borderRadius: BorderRadius.circular(40)),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

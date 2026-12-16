@@ -31,9 +31,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
         final all = Stats(snap.data?[1] ?? const <Screening>[], const [], now);
         return BrandPage(
           title: context.t('insights_title'),
-          large: true,
-          header: PeriodPicker(value: _period, onChanged: (p) => setState(() => _period = p)),
           children: [
+            PeriodPicker(value: _period, onChanged: (p) => setState(() => _period = p)),
+            const SizedBox(height: S.lg),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -41,26 +41,26 @@ class _InsightsScreenState extends State<InsightsScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: S.md,
               crossAxisSpacing: S.md,
-              childAspectRatio: 1.2,
+              childAspectRatio: 1.15,
               children: [
                 Reveal(
-                  child: Kpi(label: context.t('screened'), value: CountUp(st.screened), icon: Icons.remove_red_eye_rounded),
+                  child: Kpi(label: context.t('screened'), value: CountUp(st.screened), icon: Icons.visibility_outlined),
                 ),
                 Reveal(
                   index: 1,
-                  child: Kpi(label: context.t('referred'), value: CountUp(st.referred), icon: Icons.bloodtype_rounded, gradient: C.referGradient),
+                  child: Kpi(label: context.t('referred'), value: CountUp(st.referred), icon: Icons.bloodtype_outlined, color: C.refer),
                 ),
                 Reveal(
                   index: 2,
-                  child: Kpi(label: context.t('referral_rate'), value: CountPct(st.referralRate), icon: Icons.percent_rounded, gradient: C.violetGradient),
+                  child: Kpi(label: context.t('referral_rate'), value: CountPct(st.referralRate), icon: Icons.percent_rounded),
                 ),
                 Reveal(
                   index: 3,
                   child: Kpi(
                     label: context.t('followup_completion'),
                     value: CountPct(st.followUpCompletion),
-                    icon: Icons.assignment_turned_in_rounded,
-                    gradient: C.okGradient,
+                    icon: Icons.assignment_turned_in_outlined,
+                    color: C.ok,
                   ),
                 ),
               ],

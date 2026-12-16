@@ -174,7 +174,7 @@ class GroupBars extends StatelessWidget {
                           builder: (_, v, _) => Container(
                             height: 12,
                             width: c.maxWidth * v,
-                            decoration: BoxDecoration(gradient: C.heroGradient, borderRadius: BorderRadius.circular(8)),
+                            decoration: BoxDecoration(color: C.brand.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
                         TweenAnimationBuilder<double>(
@@ -184,7 +184,7 @@ class GroupBars extends StatelessWidget {
                           builder: (_, v, _) => Container(
                             height: 12,
                             width: c.maxWidth * v,
-                            decoration: BoxDecoration(gradient: C.referGradient, borderRadius: BorderRadius.circular(8)),
+                            decoration: BoxDecoration(color: C.refer, borderRadius: BorderRadius.circular(8)),
                           ),
                         ),
                       ],
@@ -199,7 +199,7 @@ class GroupBars extends StatelessWidget {
   }
 }
 
-/// Period switch shown inside the gradient header.
+/// Period switch: a row of pills.
 class PeriodPicker extends StatelessWidget {
   const PeriodPicker({super.key, required this.value, required this.onChanged});
   final Period value;
@@ -208,18 +208,8 @@ class PeriodPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = {Period.thisMonth: 'period_this', Period.lastMonth: 'period_last', Period.threeMonths: 'period_3m', Period.all: 'period_all'};
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        children: [
-          for (final e in items.entries)
-            Padding(
-              padding: const EdgeInsets.only(right: S.sm),
-              child: GlassChip(label: context.t(e.value), selected: value == e.key, onTap: () => onChanged(e.key)),
-            ),
-        ],
-      ),
-    );
+    return PillRow(children: [
+      for (final e in items.entries) PillChip(label: context.t(e.value), selected: value == e.key, onTap: () => onChanged(e.key)),
+    ]);
   }
 }

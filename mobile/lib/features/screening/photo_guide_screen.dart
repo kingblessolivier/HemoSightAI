@@ -72,9 +72,13 @@ class _PhotoGuideScreenState extends State<PhotoGuideScreen> {
             if (attempt > 1)
               Padding(
                 padding: const EdgeInsets.only(right: S.md),
-                child: GlassChip(
-                  label: context.t('retake_count', args: {'n': attempt}),
-                  icon: Icons.refresh_rounded,
+                child: Chip(
+                  avatar: const Icon(Icons.refresh_rounded, size: 18, color: Colors.white),
+                  label: Text(context.t('retake_count', args: {'n': attempt})),
+                  labelStyle: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  backgroundColor: Colors.white.withValues(alpha: 0.14),
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
                 ),
               ),
           ],
@@ -86,7 +90,7 @@ class _PhotoGuideScreenState extends State<PhotoGuideScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.photo_camera_rounded, size: 20),
+                    const Icon(Icons.photo_camera_outlined, size: 22),
                     const SizedBox(width: S.sm),
                     Text(context.t(_problems.isEmpty ? 'take_photo' : 'retake_btn')),
                   ],
@@ -95,7 +99,7 @@ class _PhotoGuideScreenState extends State<PhotoGuideScreen> {
               const SizedBox(height: S.xs),
               TextButton.icon(
                 onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_rounded, size: 20),
+                icon: const Icon(Icons.photo_library_outlined, size: 22),
                 label: Text(context.t('choose_gallery')),
               ),
             ],
@@ -110,11 +114,11 @@ class _PhotoGuideScreenState extends State<PhotoGuideScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: S.lg, vertical: S.sm),
                 child: Column(
                   children: [
-                    _Tip(n: 1, icon: Icons.wb_sunny_rounded, title: context.t('tip_light'), gradient: C.warnGradient),
+                    _Tip(n: 1, icon: Icons.wb_sunny_outlined, title: context.t('tip_light')),
                     const Divider(indent: 60),
-                    _Tip(n: 2, icon: Icons.touch_app_rounded, title: context.t('tip_pull'), gradient: C.referGradient),
+                    _Tip(n: 2, icon: Icons.touch_app_outlined, title: context.t('tip_pull')),
                     const Divider(indent: 60),
-                    _Tip(n: 3, icon: Icons.center_focus_strong_rounded, title: context.t('tip_fill'), gradient: C.heroGradient),
+                    _Tip(n: 3, icon: Icons.center_focus_strong_outlined, title: context.t('tip_fill')),
                   ],
                 ),
               ),
@@ -184,11 +188,10 @@ class _RetakeBanner extends StatelessWidget {
 }
 
 class _Tip extends StatelessWidget {
-  const _Tip({required this.n, required this.icon, required this.title, required this.gradient});
+  const _Tip({required this.n, required this.icon, required this.title});
   final int n;
   final IconData icon;
   final String title;
-  final Gradient gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +199,7 @@ class _Tip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: S.md),
       child: Row(
         children: [
-          IconBadge(icon, gradient: gradient),
+          IconBadge(icon),
           const SizedBox(width: S.lg),
           Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
           Text(
@@ -216,7 +219,7 @@ class _EyeIllustration extends StatelessWidget {
     return Container(
       height: 190,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: C.surface, borderRadius: R.cardR, boxShadow: Shadows.card),
+      decoration: BoxDecoration(color: C.surface, borderRadius: R.cardR, border: Border.all(color: C.line)),
       child: CustomPaint(painter: _EyePainter(), child: const SizedBox.expand()),
     );
   }

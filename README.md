@@ -17,7 +17,7 @@ Team project for the Advanced Applied AI course, PACE Institute: NSENGIMANA Oliv
 | `app/` | Django web app and prediction API. |
 | `mobile/` | Offline Flutter app for health workers (model runs on the phone). |
 | `branding/` | Master logo files; `scripts/make_brand_assets.py` builds the app icon, splash and in-app logos from them. |
-| `scripts/` | Stand-alone tools: segmentation check, ONNX export, mobile parity check, brand assets. |
+| `scripts/` | Stand-alone tools: segmentation check, ONNX export, mobile parity check, brand assets, Rwanda location list. |
 | `docs/` | Written documentation of every stage, plus the decisions log. |
 
 ## Documentation
@@ -54,9 +54,12 @@ Then run the notebooks in order, starting with `notebooks/01_data_cleaning_and_s
 ```bash
 .venv/Scripts/python scripts/export_onnx.py          # model -> mobile/assets/model/
 .venv/Scripts/python scripts/make_brand_assets.py    # only after changing branding/
+.venv/Scripts/python scripts/make_rwanda_locations.py <dir with locations.json and LICENSE>  # only to refresh the location list
 cd mobile
 flutter test
 flutter build apk --release --split-per-abi
 ```
 
 Install `mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` on most phones (`app-armeabi-v7a-release.apk` on older 32-bit phones).
+
+Rwanda's administrative locations in the app come from [jnkindi/rwanda-locations-json](https://github.com/jnkindi/rwanda-locations-json) (MIT); the licence is kept in `mobile/assets/geo/`.

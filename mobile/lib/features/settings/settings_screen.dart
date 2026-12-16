@@ -5,6 +5,7 @@ import '../../core/security/pin.dart';
 import '../../core/theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../supervisor/supervisor_screen.dart';
+import '../setup/area_form.dart';
 import 'about_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -13,76 +14,57 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final tt = Theme.of(context).textTheme;
-    Widget tile(IconData icon, String title, {String? sub, VoidCallback? onTap, Widget? trailing, Gradient gradient = C.heroGradient, bool danger = false}) =>
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: S.lg, vertical: S.xs),
-          leading: IconBadge(icon, gradient: gradient, size: 40),
-          title: Text(title, style: tt.titleSmall?.copyWith(color: danger ? C.refer : C.ink)),
-          subtitle: sub == null || sub.isEmpty ? null : Text(sub, style: tt.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-          trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right_rounded, color: C.muted)),
-          onTap: onTap,
-        );
     return BrandPage(
       title: context.t('settings_title'),
       children: [
         Reveal(
-          child: Panel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                tile(Icons.translate_rounded, context.t('language'), trailing: const LangToggle(), gradient: C.violetGradient),
-                const Divider(indent: 72),
-                tile(
-                  Icons.location_on_rounded,
-                  context.t('work_area'),
-                  sub: [app.sector, app.cell, app.villages.join(', ')].where((e) => e.isNotEmpty).join(' · '),
-                ),
-              ],
+          child: ListCard(children: [
+            ListRow(icon: Icons.translate_rounded, title: context.t('language'), trailing: const LangToggle()),
+            ListRow(
+              icon: Icons.map_outlined,
+              title: context.t('work_area'),
+              sub: [app.cell, app.sector, app.villages.join(', ')].where((e) => e.isNotEmpty).join(' · '),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const _WorkAreaScreen())),
             ),
-          ),
+          ]),
         ),
         const SizedBox(height: S.lg),
         Reveal(
           index: 1,
-          child: Panel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                tile(
-                  Icons.admin_panel_settings_rounded,
-                  context.t('supervisor_area'),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupervisorScreen())),
-                ),
-                const Divider(indent: 72),
-                tile(Icons.lock_reset_rounded, context.t('change_pin'), gradient: C.warnGradient, onTap: () => _changePin(context, PinKind.worker)),
-                const Divider(indent: 72),
-                tile(Icons.key_rounded, context.t('change_sup_pin'), gradient: C.warnGradient, onTap: () => _changePin(context, PinKind.supervisor)),
-              ],
+          child: ListCard(children: [
+            ListRow(
+              icon: Icons.admin_panel_settings_outlined,
+              title: context.t('supervisor_area'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupervisorScreen())),
             ),
-          ),
+            ListRow(icon: Icons.lock_reset_rounded, title: context.t('change_pin'), onTap: () => _changePin(context, PinKind.worker)),
+            ListRow(icon: Icons.key_outlined, title: context.t('change_sup_pin'), onTap: () => _changePin(context, PinKind.supervisor)),
+          ]),
         ),
         const SizedBox(height: S.lg),
         Reveal(
           index: 2,
-          child: Panel(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                tile(Icons.info_rounded, context.t('about'), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen()))),
-                const Divider(indent: 72),
-                tile(Icons.shield_rounded, context.t('privacy'), sub: context.t('privacy_body'), gradient: C.okGradient),
-              ],
+          child: ListCard(children: [
+            ListRow(
+              icon: Icons.info_outline_rounded,
+              title: context.t('about'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutScreen())),
             ),
-          ),
+            ListRow(icon: Icons.shield_outlined, title: context.t('privacy'), sub: context.t('privacy_body'), color: C.ok),
+          ]),
         ),
         const SizedBox(height: S.lg),
         Reveal(
           index: 3,
-          child: Panel(
-            padding: EdgeInsets.zero,
-            child: tile(Icons.delete_forever_rounded, context.t('delete_all'), gradient: C.referGradient, danger: true, onTap: () => _deleteAll(context)),
-          ),
+          child: ListCard(children: [
+            ListRow(
+              icon: Icons.delete_outline_rounded,
+              title: context.t('delete_all'),
+              color: C.refer,
+              titleColor: C.refer,
+              onTap: () => _deleteAll(context),
+            ),
+          ]),
         ),
       ],
     );
@@ -219,4 +201,30 @@ class _ChangePinScreenState extends State<_ChangePinScreen> {
       pad: PinPad(key: ValueKey(_stage), onComplete: _done, error: _error, onDark: true),
     );
   }
+}
+
+/// Edit the cell, villages and health centres after setup.
+class _WorkAreaScreen extends StatefulWidget {
+  const _WorkAreaScreen();
+
+  @override
+  State<_WorkAreaScreen> createState() => _WorkAreaScreenState();
+}
+
+class _WorkAreaScreenState extends State<_WorkAreaScreen> {
+  final _form = GlobalKey<AreaFormState>();
+
+  @override
+  Widget build(BuildContext context) => BrandPage(
+        title: context.t('work_area'),
+        bottom: FilledButton(
+          onPressed: () async {
+            if (await _form.currentState?.save() ?? false) {
+              if (context.mounted) Navigator.pop(context);
+            }
+          },
+          child: Text(context.t('save')),
+        ),
+        children: [AreaForm(key: _form)],
+      );
 }

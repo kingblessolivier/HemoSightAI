@@ -74,6 +74,21 @@ class Stats {
     return {for (final k in keys) k: m[k]!};
   }
 
+  Map<String, GroupStat> get byCentre {
+    final m = _by((s) => (s.healthCentre?.isNotEmpty ?? false) ? s.healthCentre! : '-', const []);
+    final keys = m.keys.toList()..sort((a, b) => m[b]!.screened.compareTo(m[a]!.screened));
+    return {for (final k in keys) k: m[k]!};
+  }
+
+  /// For each risk sign: children with that sign answered yes, and how many were referred.
+  Map<String, GroupStat> get byRisk => {
+    for (final r in Risk.all)
+      r: GroupStat(items.where((s) => s.risks.contains(r)).length, items.where((s) => s.risks.contains(r) && s.referred).length),
+  };
+
+  /// Referred children still waiting for a blood-test result, overdue first.
+  List<Screening> get toFollow => _referredItems.where((s) => s.pending).toList()..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+
   /// Screenings and referrals per week, oldest first, for the last [weeks] weeks.
   List<({DateTime start, int screened, int referred})> weekly({int weeks = 8}) {
     final today = DateTime(now.year, now.month, now.day);

@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import '../screening/child_form_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shell/shell.dart';
+import '../supervisor/supervisor_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -22,21 +23,27 @@ class HomeScreen extends StatelessWidget {
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: FutureBuilder(
         key: ValueKey(app.revision),
-        future: Future.wait([app.db.screenings(), app.db.qualityEvents(from: r.from)]),
+        future: app.db.screenings(),
         builder: (context, snap) {
-          final all = (snap.data?[0] as List<Screening>?) ?? const <Screening>[];
-          final month = Stats(all.where((s) => !s.createdAt.isBefore(r.from!)).toList(), (snap.data?[1] as List<QualityEvent>?) ?? const [], now);
+          final all = snap.data ?? const <Screening>[];
+          final month = Stats(all.where((s) => !s.createdAt.isBefore(r.from!)).toList(), const [], now);
           final everything = Stats(all, const [], now);
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
-                child: _Header(month: month, loaded: snap.hasData),
+                child: Stack(children: [
+                  const _Header(),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(S.lg, MediaQuery.paddingOf(context).top + 150, S.lg, 0),
+                    child: Reveal(child: _MonthCard(month: month, loaded: snap.hasData)),
+                  ),
+                ]),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(S.xl, S.xl, S.xl, S.xxxl),
+                padding: const EdgeInsets.fromLTRB(S.lg, S.lg, S.lg, S.xxxl),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
-                    if (everything.pending > 0) Reveal(index: 1, child: _FollowUpCard(stats: everything)),
+                    Reveal(index: 1, child: _QuickActions(pending: everything.pending, overdue: everything.overdue)),
                     Reveal(
                       index: 2,
                       child: SectionTitle(context.t('recent'), action: all.isEmpty ? null : context.t('see_all'), onAction: () => Shell.goTo(context, 2)),
@@ -45,15 +52,18 @@ class HomeScreen extends StatelessWidget {
                       index: 3,
                       child: all.isEmpty
                           ? Panel(
-                              child: EmptyState(icon: Icons.remove_red_eye_rounded, title: context.t('no_screenings')),
+                              child: EmptyState(
+                                icon: Icons.visibility_outlined,
+                                title: context.t('no_screenings'),
+                                action: context.t('new_screening'),
+                                onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChildFormScreen())),
+                              ),
                             )
                           : Panel(
-                              padding: const EdgeInsets.symmetric(horizontal: S.lg, vertical: S.xs),
-                              child: Column(
-                                children: [
-                                  for (final (i, s) in all.take(5).indexed) ...[if (i > 0) const Divider(), ChildRow(s: s)],
-                                ],
-                              ),
+                              padding: EdgeInsets.zero,
+                              child: Column(children: [
+                                for (final (i, s) in all.take(5).indexed) ...[if (i > 0) const Divider(indent: 72), ChildRow(s: s)],
+                              ]),
                             ),
                     ),
                   ]),
@@ -68,185 +78,48 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.month, required this.loaded});
-  final Stats month;
-  final bool loaded;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
     final app = context.app;
     final hour = DateTime.now().hour;
     final greet = context.t(hour < 12 ? 'greet_morning' : (hour < 18 ? 'greet_afternoon' : 'greet_evening'));
-    final place = app.cell.isNotEmpty ? app.cell : (app.villages.isEmpty ? 'HemoSight' : app.villages.first);
-    return GradientHeader(
-      bottomPadding: S.xl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 60,
-            child: Row(
-              children: [
-                const SizedBox(width: S.xl),
-                const Logo(size: 44, tile: false),
-                const SizedBox(width: S.md),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        greet,
-                        style: const TextStyle(color: C.onDark2, fontSize: 13, fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        place,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.3),
-                      ),
-                    ],
-                  ),
-                ),
-                Tooltip(
-                  message: context.t('offline_badge'),
-                  child: const Icon(Icons.wifi_off_rounded, size: 20, color: C.onDark2),
-                ),
-                IconButton(
-                  tooltip: context.t('settings_title'),
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
-                  icon: const Icon(Icons.settings_rounded),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(S.xl, S.xl, S.xl, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.t('this_month').toUpperCase(),
-                  style: const TextStyle(color: C.onDark2, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2),
-                ),
-                const SizedBox(height: S.xs),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    CountUp(
-                      loaded ? month.screened : 0,
-                      key: ValueKey(loaded),
-                      style: const TextStyle(color: Colors.white, fontSize: 56, fontWeight: FontWeight.w800, height: 1, letterSpacing: -2),
-                    ),
-                    const SizedBox(width: S.sm),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        context.t('children_screened'),
-                        style: const TextStyle(color: C.onDark2, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: S.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _GlassStat(
-                        label: context.t('referred'),
-                        value: CountUp(month.referred, key: ValueKey('r$loaded')),
-                      ),
-                    ),
-                    const SizedBox(width: S.sm),
-                    Expanded(
-                      child: _GlassStat(
-                        label: context.t('referral_rate'),
-                        value: CountPct(month.referralRate, key: ValueKey('p$loaded')),
-                      ),
-                    ),
-                    const SizedBox(width: S.sm),
-                    Expanded(
-                      child: _GlassStat(
-                        label: context.t('followup_completion'),
-                        value: CountPct(month.followUpCompletion, key: ValueKey('f$loaded')),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: S.xl),
-                const _NewScreeningButton(),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GlassStat extends StatelessWidget {
-  const _GlassStat({required this.label, required this.value});
-  final String label;
-  final Widget value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.fromLTRB(S.md, S.md, S.sm, S.md),
-    decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.13),
-      borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DefaultTextStyle.merge(
-          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
-          child: value,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: C.onDark2, fontSize: 12, fontWeight: FontWeight.w700),
-        ),
-      ],
-    ),
-  );
-}
-
-class _NewScreeningButton extends StatelessWidget {
-  const _NewScreeningButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      elevation: 0,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChildFormScreen())),
-        child: Padding(
-          padding: const EdgeInsets.all(S.md),
-          child: Row(
-            children: [
-              const IconBadge(Icons.add_a_photo_rounded, size: 46, gradient: C.referGradient),
-              const SizedBox(width: S.md),
+    final place = [app.cell, app.sector].where((e) => e.isNotEmpty).join(', ');
+    return SizedBox(
+      height: MediaQuery.paddingOf(context).top + 250,
+      child: BrandBackground(
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(S.xxl, S.lg, S.sm, 0),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
-                child: Text(
-                  context.t('new_screening'),
-                  style: const TextStyle(color: C.ink, fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.2),
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(fmtDay(context, DateTime.now()), style: const TextStyle(color: C.onDark2, fontSize: 15, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(greet, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.6)),
+                  if (place.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(children: [
+                        const Icon(Icons.location_on_outlined, color: C.onDark2, size: 18),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(place,
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.onDark2, fontSize: 15, fontWeight: FontWeight.w600)),
+                        ),
+                      ]),
+                    ),
+                ]),
               ),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(color: C.brand, shape: BoxShape.circle),
-                child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+              IconButton(
+                color: Colors.white,
+                tooltip: context.t('settings_title'),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                icon: const Icon(Icons.settings_outlined, size: 26),
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -254,37 +127,86 @@ class _NewScreeningButton extends StatelessWidget {
   }
 }
 
-class _FollowUpCard extends StatelessWidget {
-  const _FollowUpCard({required this.stats});
-  final Stats stats;
+class _MonthCard extends StatelessWidget {
+  const _MonthCard({required this.month, required this.loaded});
+  final Stats month;
+  final bool loaded;
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final late = stats.overdue > 0;
-    return Panel(
-      onTap: () => Shell.goTo(context, 1),
-      padding: const EdgeInsets.all(S.lg),
-      child: Row(
-        children: [
-          IconBadge(Icons.assignment_late_rounded, gradient: late ? C.warnGradient : C.heroGradient),
-          const SizedBox(width: S.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${stats.pending} ${context.t('followups_due').toLowerCase()}', style: tt.titleSmall),
-                if (late)
-                  Text(
-                    context.t('overdue_n', args: {'n': stats.overdue}),
-                    style: tt.bodySmall?.copyWith(color: C.warn, fontWeight: FontWeight.w800),
+    Widget stat(String label, Widget value) => Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            DefaultTextStyle.merge(style: const TextStyle(color: C.ink, fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.6), child: value),
+            Text(label, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ]),
+        );
+    return Container(
+      decoration: BoxDecoration(color: C.surface, borderRadius: R.cardR, border: Border.all(color: C.line), boxShadow: Shadows.card),
+      padding: const EdgeInsets.all(S.xl),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.t('this_month').toUpperCase(), style: tt.labelSmall?.copyWith(color: C.text2)),
+        const SizedBox(height: S.md),
+        Row(children: [
+          stat(context.t('screened'), CountUp(loaded ? month.screened : 0, key: ValueKey('s$loaded'))),
+          stat(context.t('referred'), CountUp(loaded ? month.referred : 0, key: ValueKey('r$loaded'))),
+          stat(context.t('fu_done'), CountPct(month.followUpCompletion, key: ValueKey('f$loaded'))),
+        ]),
+        const SizedBox(height: S.xl),
+        FilledButton.icon(
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChildFormScreen())),
+          icon: const Icon(Icons.photo_camera_outlined),
+          label: Text(context.t('new_screening')),
+        ),
+      ]),
+    );
+  }
+}
+
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.pending, required this.overdue});
+  final int pending, overdue;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget action(IconData icon, String label, VoidCallback onTap, {int badge = 0, Color badgeColor = C.brand}) => Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: S.md),
+              child: Column(children: [
+                Badge(
+                  isLabelVisible: badge > 0,
+                  label: Text('$badge'),
+                  backgroundColor: badgeColor,
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+                    child: Icon(icon, color: C.brand, size: 28),
                   ),
-              ],
+                ),
+                const SizedBox(height: S.sm),
+                Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.ink), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: C.brand),
-        ],
-      ),
+        );
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(S.sm, S.lg, S.sm, S.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(padding: const EdgeInsets.only(left: S.md), child: Text(context.t('quick'), style: Theme.of(context).textTheme.titleMedium)),
+        const SizedBox(height: S.sm),
+        Row(children: [
+          action(Icons.assignment_outlined, context.t('nav_followups'), () => Shell.goTo(context, 1),
+              badge: pending, badgeColor: overdue > 0 ? C.warn : C.brand),
+          action(Icons.groups_outlined, context.t('children'), () => Shell.goTo(context, 2)),
+          action(Icons.insights_outlined, context.t('nav_insights'), () => Shell.goTo(context, 3)),
+          action(Icons.verified_user_outlined, context.t('supervisor'),
+              () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SupervisorScreen()))),
+        ]),
+      ]),
     );
   }
 }

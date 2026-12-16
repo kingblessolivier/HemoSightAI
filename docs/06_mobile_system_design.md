@@ -58,22 +58,22 @@ The Django web app and JSON API (`docs/04_api.md`) remain the reference implemen
 | # | Screen | Purpose and content |
 | --- | --- | --- |
 | 1 | Splash | Logo while the database and model load. |
-| 2 | Onboarding (4 pages, first launch only) | (a) What HemoSight does: screening, not diagnosis. (b) How to take the photo: daylight, no flash, pull the lower eyelid down, fill the frame. (c) Privacy: no names, photos deleted at once, data never leaves the phone. (d) A blood test always decides; refer when in doubt. |
-| 3 | Setup | Language; work area (village/cell, sector); create the 4-digit app PIN; create the supervisor PIN (entered by the supervisor). |
+| 2 | Onboarding (4 pages, first launch only) | (a) What HemoSight does: screening, not diagnosis. (b) How to take the photo: daylight, no flash, pull the lower eyelid down, fill the frame. (c) Privacy: photos deleted at once, data never leaves the phone. (d) A blood test always decides; refer when in doubt. |
+| 3 | Setup | Work area: pick the cell from the Rwanda location list (province → district → sector → cell, D27), tick the villages covered (or type one that is missing), add the health centres children are sent to; create the 4-digit app PIN; create the supervisor PIN (entered by the supervisor). |
 | 4 | Lock | PIN pad on every launch and after 5 minutes in the background. |
-| 5 | Home (CHW dashboard) | Hero card with this month's screenings and referrals; big "New screening" button; follow-ups due (with overdue count); last 5 screenings. |
-| 6 | New screening: child | Child code (optional), age stepper 6–59 months, sex, village (pre-filled from setup). |
+| 5 | Home (CHW dashboard) | Brand header with date, greeting and cell; a white card overlapping it with this month's screened / referred / follow-up done and the "New screening" button; quick actions (Follow-ups with a due-count badge, Children, Insights, Supervisor); last 5 screenings. |
+| 6 | New screening: child | Child: name and child code (both optional), age stepper 6–59 months, sex. Home: village pills from setup or "Other place" (any village in Rwanda, by drill-down or search), isibo or landmark, caregiver phone (optional, never exported). Health centre: pills from setup plus "Add". Signs today: pale palms, tired or weak, fever this week, dewormed in 6 months, takes iron (D25). |
 | 7 | New screening: photo guide + capture | Three picture tips, then camera or gallery. |
 | 8 | New screening: crop | Photo with a draggable box; hint "only the pink inner eyelid". |
 | 9 | Analysing | Progress with the three steps (checking photo, finding eyelid, assessing). |
 | 10 | Retake | Which problem, how to fix it, "Take again". Counted as a quality event. |
 | 11 | Result | Status card (refer / not refer), confidence bar, advice in the chosen language plus the other language, "screening not diagnosis" note; buttons "Show referral slip" and "Done". |
-| 12 | Referral slip | Large child code, date, "Go to the health centre for a blood test (Hb) within 14 days"; shown to the caregiver. |
-| 13 | Follow-ups | Referred children: pending, overdue (> 14 days), done. Enter Hb (g/dL) from the blood test, or mark "did not go". |
-| 14 | History | All screenings, newest first; search by child code; filter by result. |
+| 12 | Referral slip | Child name (if given), child code, screening date, "go before" date, health centre, "Go to the health centre for a blood test (Hb) within 14 days"; shown to the caregiver. |
+| 13 | Follow-ups | Referred children: due, overdue (> 14 days), done. Each card shows name, age, referral date, village and isibo, health centre and a Call button (opens the dialer). Enter Hb (g/dL) from the blood test, or mark "did not go". |
+| 14 | History | All screenings, newest first, grouped by day; search by name, code or village; filter by result. |
 | 15 | Insights (CHW) | This month vs last month, referral rate, follow-up completion, by age group and sex. |
 | 16 | Supervisor dashboard (PIN) | See section 5. |
-| 17 | Settings | Language, change PIN, about the model, export, delete all data. |
+| 17 | Settings | Language, work area (same form as setup), supervisor dashboard, change PINs, about, privacy, delete all data. |
 | 18 | About | What the model was trained on, measured accuracy (from `model_meta.json`), limits, team, licences. |
 
 ## 5. Dashboards and indicators
@@ -99,10 +99,13 @@ All indicators are computed on the phone from the local database for a chosen pe
 | Mean Hb of tested children | from entered results | Severity seen in the area |
 | Retake rate | quality events ÷ (quality events + screenings) | Training need for photo technique |
 | By age group (6–11, 12–23, 24–59 months), sex, village | counts and referral rate | Equity check asked for in the project guide |
+| By health centre | counts and referral rate per centre the child was sent to | Where to expect referred children; workload per centre |
+| Signs and referral | children with each sign seen that day, and how many of them were referred | Whether simple signs agree with the photo result |
+| Children to follow up | all pending referrals, oldest first, with village, isibo, centre, due date and a Call button | Who to chase this week |
 | Trend | screenings and referrals per week | Activity over time |
 | Model | model version and threshold in use | Traceability |
 
-Export: CSV (one row per screening, no names, no photos) and a one-page PDF summary, shared through the Android share sheet (Bluetooth, USB, messaging) by the supervisor's own choice. The app itself never sends anything.
+Export: CSV (one row per screening) and a PDF summary, shared through the Android share sheet (Bluetooth, USB, messaging) by the supervisor's own choice. The app itself never sends anything. Both always include health centre and signs; they never include photos or phone numbers. With the "Include names" switch on (off by default) they add child name, isibo and location, and the PDF adds the list of children to follow up (D25).
 
 ## 6. Data stored on the phone
 
@@ -115,9 +118,15 @@ SQLite file in the app's private storage (`hemosight.db`). Android sandboxing ke
 | id | text (UUID) | |
 | created_at | integer (ms) | |
 | child_code | text, nullable | from the child's health card; optional |
+| child_name | text, nullable | optional (D25) |
+| isibo | text, nullable | isibo or landmark inside the village |
+| location | text, nullable | `District / Sector / Cell` of the village |
+| caregiver_phone | text, nullable | never exported |
+| health_centre | text, nullable | where the child is sent |
+| risks | text, nullable | comma-separated codes: `pale_palms`, `tired`, `fever`, `dewormed`, `iron` |
 | age_months | integer | 6–59 |
 | sex | text | `F` / `M` |
-| village | text | from a short list set up once |
+| village | text | from setup, or any village in the Rwanda list |
 | label | text | `likely_anemic` / `likely_not_anemic` |
 | probability | real | model output |
 | threshold | real | threshold in use |
@@ -129,9 +138,13 @@ SQLite file in the app's private storage (`hemosight.db`). Android sandboxing ke
 
 **quality_events**: id, created_at, problems (comma-separated codes). No child data.
 
-**Settings** (shared preferences): language, onboarding done, work area. **PINs**: salted SHA-256 hashes only.
+Database version 2 adds the six D25 columns with `ALTER TABLE`; records made with version 1 keep working (checked on the emulator by installing over an older build).
 
-What is never stored: names, photos, free text, location coordinates, phone identifiers.
+**Settings** (shared preferences): language, onboarding done, work area (province, district, sector, cell, villages), health centres, last village and centre used. **PINs**: salted SHA-256 hashes only.
+
+**Bundled data**: `assets/geo/rwanda_locations.json` (188 KB) from `jnkindi/rwanda-locations-json` (MIT), built by `scripts/make_rwanda_locations.py`; licence copied next to it.
+
+What is never stored: photos, GPS coordinates, phone identifiers. Names and caregiver phone numbers are stored only if the worker types them (D25).
 
 ## 7. Security and privacy
 
@@ -139,11 +152,12 @@ What is never stored: names, photos, free text, location coordinates, phone iden
 - No INTERNET permission in the release manifest: the app cannot send data even by mistake.
 - Photos: the bytes stay in memory; the image picker's temporary file is deleted right after analysis.
 - "Delete all data" in settings wipes the database and settings (confirmed twice).
-- Not done (future work): encrypting the database file (SQLCipher). Lower priority because no names are stored.
+- The "Call" button only opens the dialer with the number filled in; the worker places the call. No INTERNET permission is added for it.
+- Not done (future work): encrypting the database file (SQLCipher). Higher priority since D25, because names and phone numbers can now be stored.
 
 ## 8. Design system
 
-Bank-app standard: strong brand colour, very clean, big numbers, few words. Revised on 2026-12-15 after the team's logo was made (decision D24).
+Calm and clean, after reference screenshots the team shared (decision D26, refines D24): one deep brand colour, white cards, outline icons, big plain type, few words.
 
 ### Logo
 
@@ -159,27 +173,34 @@ The mark is an eye whose iris is a blood drop; the lower lid is a coral curve, a
 
 ### Colour tokens
 
-Taken from the logo gradient. Every screen opens with a brand-gradient header with rounded bottom corners; numbers sit in colour-filled tiles.
-
 | Token | Value | Use |
 | --- | --- | --- |
-| `ink` | #0A1640 | primary text, dark buttons |
-| `brand` | #2647FF | primary buttons, active tab, selected chips |
-| `brandBright` / `brandDeep` | #5373FF / #0B1D8C | ends of `heroGradient` |
-| `brandNight` | #061159 | launch screen, crop screen |
+| `ink` | #0B1B3F | primary text |
+| `brand` | #2346E0 | buttons, icons, active tab, selected pills |
+| `brandDeep` | #0D2785 | every header (with a faint chevron texture and a curved lower edge) and the PIN screens |
+| `brandNight` / `brandBright` | #061159 / #4F6CFF | launch screen, crop screen; ends of `heroGradient` (opening animation, logo tile only) |
+| `brandSoft` | #E9EDFC | selected pill, nav indicator, icon circles |
 | `accent` | #F84857 | coral from the logo, crop-box corners |
-| `violet` | #6E4BFF | extra KPI colour (rates) |
-| `bg` / `surface` / `line` | #F2F4FA / #FFFFFF / #E2E7F2 | background, cards, dividers |
+| `bg` / `surface` / `line` | #F5F6FA / #FFFFFF / #E3E7EF | background, cards, card borders and dividers |
 | `text2` / `muted` | #545F78 / #8A93A8 | labels, hints |
-| `refer` / `referBg` | #D12339 / #FFE9EC | "refer for blood test" |
-| `ok` / `okBg` | #0E7C4A / #E2F6EC | "likely not anemic" |
-| `warn` / `warnBg` | #A15C00 / #FFF0D9 | retake, overdue |
+| `refer` / `referBg` | #C62839 / #FDECEE | "refer for blood test" |
+| `ok` / `okBg` | #0E7C4A / #E6F5ED | "likely not anemic" |
+| `warn` / `warnBg` | #A15C00 / #FFF3E0 | retake, overdue |
 
-Gradients: `heroGradient` (brand), `referGradient` (red), `okGradient` (green), `warnGradient` (amber), `violetGradient`. The result screen header turns fully red or green, so the answer is clear from across the room. Status text colours meet 4.5:1 on white and on their soft background; white text sits only on the darker part of each gradient.
+Red and green appear only for results and outcomes; the result header turns solid red or green so the answer is clear from across the room. Status pills use the soft background with coloured text (≥ 4.5:1).
+
+### Components (`mobile/lib/widgets/common.dart`)
+
+- `BrandPage`: header with the page title (32 sp on tab pages, 24 sp on pushed pages), optional slot inside the header (a white search field), then the content.
+- `Panel` / `ListCard` / `ListRow`: white card with a 1 px border; rows with an outline brand icon, 18 sp title and a chevron, dividers that start after the icon.
+- `PillChip` / `PillRow`: filters and choices; selected = soft brand tint with brand text.
+- `Kpi`: white tile, outline icon, large ink number.
+- `EmptyState`: tinted circle with an icon, one bold line, optional button.
+- `PinPad`, `BrandPinScaffold`, `LangToggle`.
 
 ### Words
 
-One short line per idea. Explanations that repeated the title were removed (onboarding bodies, setup help, tip sub-lines, empty-state bodies, the English copy of the caregiver message on the result screen). The caregiver message is shown in Kinyarwanda only; the referral slip stays bilingual.
+One short line per idea. Optional fields say "(optional)" in the label instead of a help line. The caregiver message on the result screen is in Kinyarwanda only; the referral slip stays bilingual.
 
 ### Motion
 
@@ -187,11 +208,10 @@ Tokens `M.fast` 180 ms, `M.med` 320 ms, `M.slow` 560 ms, curve `M.emphasized` (0
 
 - Opening: the Android launch screen (night blue + white eye) hands over to a Flutter animation in which a brand gradient grows out of the logo to fill the screen, a light ring runs ahead of it, the logo lifts and the name fades in (1.8 s), then cross-fades into the first screen.
 - Page changes: new pages slide in 12% from the right while fading in; the page underneath drifts left and dims (`FadeSlidePageTransitionsBuilder`).
-- Tabs cross-fade; root changes (onboarding → setup → lock → home) fade and lift.
+- Tabs cross-fade; root changes (onboarding → setup → lock → home) fade and lift; location-picker levels slide sideways.
 - Content cards rise into place one after another (`Reveal`); headline numbers count up (`CountUp`); bars grow; the result icon pops in.
-- Onboarding: the header gradient blends to each page's colour; the illustration chips float.
 
-Type: Manrope (bundled, works offline). Spacing 4–8–12–16–20–24–32. Radius 16 (controls), 22 (cards), 30 (hero/header). Touch targets ≥ 48 dp. Status is never shown by colour alone: every status has an icon and a word.
+Type: Manrope (bundled, works offline). Spacing 4–8–12–16–20–24–32. Radius 18 (controls), 24 (cards), 30 (hero). Touch targets ≥ 48 dp. Status is never shown by colour alone: every status has an icon and a word.
 
 ## 9. Testing plan
 

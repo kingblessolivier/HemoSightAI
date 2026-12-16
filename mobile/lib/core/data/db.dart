@@ -13,13 +13,27 @@ class Db {
     final path = p.join(await getDatabasesPath(), 'hemosight.db');
     final db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
+      // v2 (decision D25): child name, home details, caregiver phone, health centre, risk signs.
+      onUpgrade: (db, from, _) async {
+        if (from < 2) {
+          for (final c in const ['child_name', 'isibo', 'location', 'caregiver_phone', 'health_centre', 'risks']) {
+            await db.execute('ALTER TABLE screenings ADD COLUMN $c TEXT');
+          }
+        }
+      },
       onCreate: (db, _) async {
         await db.execute('''
         CREATE TABLE screenings (
           id TEXT PRIMARY KEY,
           created_at INTEGER NOT NULL,
           child_code TEXT,
+          child_name TEXT,
+          isibo TEXT,
+          location TEXT,
+          caregiver_phone TEXT,
+          health_centre TEXT,
+          risks TEXT,
           age_months INTEGER NOT NULL CHECK (age_months BETWEEN 6 AND 59),
           sex TEXT NOT NULL CHECK (sex IN ('F', 'M')),
           village TEXT NOT NULL,

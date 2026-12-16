@@ -1,5 +1,7 @@
-// CSV and PDF exports for the supervisor (decision D20). No names, no photos. The files
-// go to the app's temporary folder and the Android share sheet; the app sends nothing itself.
+// CSV and PDF exports for the supervisor (decisions D20, D25). Never photos, never the
+// caregiver's phone number. Child names, isibo and location go in only when the supervisor
+// turns on "Include names". The files go to the app's temporary folder and the Android
+// share sheet; the app sends nothing itself.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -21,14 +23,17 @@ String _csvCell(Object? v) {
   return s.contains(RegExp(r'[",\n]')) ? '"${s.replaceAll('"', '""')}"' : s;
 }
 
-String screeningsCsv(List<Screening> items) {
-  const header = [
+String screeningsCsv(List<Screening> items, {bool names = false}) {
+  final header = [
     'id',
     'created_at',
     'child_code',
+    if (names) ...['child_name', 'isibo', 'location'],
     'age_months',
     'sex',
     'village',
+    'health_centre',
+    'risk_signs',
     'label',
     'probability',
     'threshold',
@@ -45,9 +50,12 @@ String screeningsCsv(List<Screening> items) {
         s.id,
         _iso(s.createdAt),
         s.childCode,
+        if (names) ...[s.childName, s.isibo, s.location],
         s.ageMonths,
         s.sex,
         s.village,
+        s.healthCentre,
+        s.risks.join(' '),
         s.label,
         s.probability.toStringAsFixed(4),
         s.threshold.toStringAsFixed(4),
@@ -62,10 +70,10 @@ String screeningsCsv(List<Screening> items) {
   return b.toString();
 }
 
-Future<void> shareCsv(List<Screening> items) async {
+Future<void> shareCsv(List<Screening> items, {bool names = false}) async {
   final dir = await getTemporaryDirectory();
   final f = File('${dir.path}/hemosight-screenings-${_stamp(DateTime.now())}.csv');
-  await f.writeAsString(screeningsCsv(items));
+  await f.writeAsString(screeningsCsv(items, names: names));
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(f.path, mimeType: 'text/csv')],
@@ -76,10 +84,25 @@ Future<void> shareCsv(List<Screening> items) async {
 
 String _pct(double? v) => v == null ? '-' : '${(v * 100).round()}%';
 
-Future<void> sharePdf({required Stats stats, required String periodLabel, required String area, required String model, required double threshold}) async {
+const _riskEn = {
+  Risk.palePalms: 'Pale palms',
+  Risk.tired: 'Tired or weak',
+  Risk.fever: 'Fever this week',
+  Risk.dewormed: 'Dewormed (6 mo)',
+  Risk.iron: 'Takes iron',
+};
+
+Future<void> sharePdf({
+  required Stats stats,
+  required String periodLabel,
+  required String area,
+  required String model,
+  required double threshold,
+  bool names = false,
+}) async {
   final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/Manrope-Regular.ttf'));
   final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/Manrope-Bold.ttf'));
-  final ink = PdfColor.fromInt(0xFF0B1B3F), brand = PdfColor.fromInt(0xFF2448E6), grey = PdfColor.fromInt(0xFF5A6478);
+  final ink = PdfColor.fromInt(0xFF0B1B3F), brand = PdfColor.fromInt(0xFF2346E0), grey = PdfColor.fromInt(0xFF545F78);
   final now = DateTime.now();
   final doc = pw.Document(
     theme: pw.ThemeData.withFont(base: regular, bold: bold),
@@ -164,11 +187,38 @@ Future<void> sharePdf({required Stats stats, required String periodLabel, requir
         table('By age group (months)', stats.byAge),
         table('By sex', stats.bySex),
         table('By village', stats.byVillage),
+        table('By health centre', {for (final e in stats.byCentre.entries) e.key == '-' ? 'Not recorded' : e.key: e.value}),
+        table('Signs reported at screening', {for (final e in stats.byRisk.entries) _riskEn[e.key] ?? e.key: e.value}),
+        if (names && stats.toFollow.isNotEmpty) ...[
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Children to follow up (${stats.toFollow.length})',
+            style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold, color: ink),
+          ),
+          pw.SizedBox(height: 4),
+          pw.TableHelper.fromTextArray(
+            headers: ['Child', 'Age', 'Village / isibo', 'Health centre', 'Referred', 'Go before'],
+            data: [
+              for (final s in stats.toFollow)
+                [
+                  s.displayName ?? '-',
+                  '${s.ageMonths} mo ${s.sex}',
+                  [s.village, if (s.isibo?.isNotEmpty ?? false) s.isibo!].join(' / '),
+                  s.healthCentre ?? '-',
+                  _iso(s.createdAt).substring(0, 10),
+                  _iso(s.dueBy).substring(0, 10) + (s.overdue(now) ? ' (late)' : ''),
+                ],
+            ],
+            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 9, color: PdfColors.white),
+            headerDecoration: pw.BoxDecoration(color: ink),
+            cellStyle: const pw.TextStyle(fontSize: 9),
+          ),
+        ],
         pw.SizedBox(height: 16),
         pw.Text(
           'Model: $model, referral threshold ${threshold.toStringAsFixed(3)}. Screening aid only; a blood test confirms anemia. '
           'Confirmed share counts referred children with an Hb result; children not referred are not tested, so missed cases are not counted. '
-          'This report contains no names and no photos.',
+          '${names ? 'This report contains child names: keep it private.' : 'This report contains no names.'} It never contains photos or phone numbers.',
           style: pw.TextStyle(fontSize: 8, color: grey),
         ),
       ],

@@ -22,6 +22,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
   String? _error;
   Period _period = Period.thisMonth;
   bool _exporting = false;
+  bool _names = false;
 
   Future<bool> _check(String pin) async {
     final app = context.app;
@@ -41,7 +42,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
     if (!_open) {
       return BrandPinScaffold(
         showBack: true,
-        icon: const GlassIcon(Icons.admin_panel_settings_rounded),
+        icon: const GlassIcon(Icons.admin_panel_settings_outlined),
         title: context.t('sup_title'),
         subtitle: context.t('sup_enter'),
         pad: PinPad(onComplete: _check, error: _error, onDark: true),
@@ -59,8 +60,9 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
         final all = Stats((snap.data?[2] as List<Screening>?) ?? const <Screening>[], const [], now);
         return BrandPage(
           title: context.t('sup_title'),
-          header: PeriodPicker(value: _period, onChanged: (p) => setState(() => _period = p)),
           children: [
+            PeriodPicker(value: _period, onChanged: (p) => setState(() => _period = p)),
+            const SizedBox(height: S.lg),
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -71,7 +73,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
               childAspectRatio: 1.1,
               children: [
                 Reveal(
-                  child: Kpi(label: context.t('screened'), value: CountUp(st.screened), icon: Icons.remove_red_eye_rounded),
+                  child: Kpi(label: context.t('screened'), value: CountUp(st.screened), icon: Icons.visibility_outlined),
                 ),
                 Reveal(
                   index: 1,
@@ -79,8 +81,8 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                     label: context.t('referred'),
                     value: CountUp(st.referred),
                     sub: '${pct(st.referralRate)} ${context.t('of_screened')}',
-                    icon: Icons.bloodtype_rounded,
-                    gradient: C.referGradient,
+                    icon: Icons.bloodtype_outlined,
+                    color: C.refer,
                   ),
                 ),
                 Reveal(
@@ -89,8 +91,8 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                     label: context.t('followup_completion'),
                     value: CountPct(st.followUpCompletion),
                     sub: context.t('overdue_n', args: {'n': st.overdue}),
-                    icon: Icons.assignment_turned_in_rounded,
-                    gradient: C.okGradient,
+                    icon: Icons.assignment_turned_in_outlined,
+                    color: C.ok,
                   ),
                 ),
                 Reveal(
@@ -99,8 +101,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                     label: context.t('mean_hb'),
                     value: Text(st.meanHb == null ? '–' : st.meanHb!.toStringAsFixed(1)),
                     sub: context.t('tested_n', args: {'n': st.tested}),
-                    icon: Icons.science_rounded,
-                    gradient: C.violetGradient,
+                    icon: Icons.science_outlined,
                   ),
                 ),
               ],
@@ -111,7 +112,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
               child: Panel(
                 child: Row(
                   children: [
-                    const IconBadge(Icons.verified_rounded, gradient: C.okGradient),
+                    const IconBadge(Icons.verified_outlined, color: C.ok, bg: C.okBg),
                     const SizedBox(width: S.md),
                     Expanded(
                       child: Column(
@@ -133,7 +134,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
               child: Panel(
                 child: Row(
                   children: [
-                    const IconBadge(Icons.refresh_rounded, gradient: C.warnGradient),
+                    const IconBadge(Icons.refresh_rounded, color: C.warn, bg: C.warnBg),
                     const SizedBox(width: S.md),
                     Expanded(child: Text(context.t('retake_rate'), style: tt.titleSmall)),
                     CountPct(st.retakeRate, style: tt.headlineSmall?.copyWith(color: C.warn)),
@@ -143,6 +144,16 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
             ),
             const SizedBox(height: S.md),
             Reveal(index: 6, child: WeeklyChart(stats: all)),
+            SectionTitle(context.t('to_follow')),
+            if (all.toFollow.isEmpty)
+              Panel(child: EmptyState(icon: Icons.assignment_turned_in_outlined, title: context.t('fu_empty')))
+            else
+              Panel(
+                padding: EdgeInsets.zero,
+                child: Column(children: [
+                  for (final (i, s) in all.toFollow.indexed) ...[if (i > 0) const Divider(indent: 72), _FollowRow(s: s, now: now)],
+                ]),
+              ),
             SectionTitle(context.t('equity')),
             GroupBars(
               title: context.t('by_age'),
@@ -154,10 +165,14 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
             const SizedBox(height: S.md),
             GroupBars(title: context.t('by_village'), groups: st.byVillage, labelOf: (k) => k),
             const SizedBox(height: S.md),
+            GroupBars(title: context.t('by_centre'), groups: st.byCentre, labelOf: (k) => k == '-' ? '–' : k),
+            const SizedBox(height: S.md),
+            GroupBars(title: context.t('by_risk'), groups: st.byRisk, labelOf: (k) => context.t('r_$k')),
+            const SizedBox(height: S.md),
             Panel(
               child: Row(
                 children: [
-                  const IconBadge(Icons.memory_rounded, gradient: C.heroGradient),
+                  const IconBadge(Icons.memory_outlined),
                   const SizedBox(width: S.md),
                   Expanded(
                     child: Column(
@@ -172,7 +187,19 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: S.xxl),
+            const SizedBox(height: S.xl),
+            Panel(
+              padding: EdgeInsets.zero,
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: S.xl, vertical: S.xs),
+                value: _names,
+                onChanged: (v) => setState(() => _names = v),
+                secondary: const Icon(Icons.badge_outlined, color: C.brand, size: 28),
+                title: Text(context.t('include_names'), style: tt.titleMedium),
+                subtitle: Text(context.t('include_names_sub'), style: tt.bodySmall),
+              ),
+            ),
+            const SizedBox(height: S.lg),
             FilledButton.icon(
               onPressed: _exporting
                   ? null
@@ -190,28 +217,29 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                             }[_period]!,
                             lang: 'en',
                           ),
-                          area: [app.sector, app.cell].where((e) => e.isNotEmpty).join(', '),
+                          area: [app.district, app.sector, app.cell].where((e) => e.isNotEmpty).join(', '),
                           model: app.meta.name,
                           threshold: app.meta.threshold,
+                          names: _names,
                         );
                       } finally {
                         if (mounted) setState(() => _exporting = false);
                       }
                     },
-              icon: const Icon(Icons.picture_as_pdf_rounded),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
               label: Text(context.t('export_pdf')),
             ),
             const SizedBox(height: S.sm),
             OutlinedButton.icon(
-              onPressed: _exporting ? null : () => shareCsv(items),
-              icon: const Icon(Icons.table_view_rounded),
+              onPressed: _exporting ? null : () => shareCsv(items, names: _names),
+              icon: const Icon(Icons.table_view_outlined),
               label: Text(context.t('export_csv')),
             ),
             const SizedBox(height: S.md),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.shield_rounded, size: 16, color: C.ok),
+                const Icon(Icons.shield_outlined, size: 16, color: C.ok),
                 const SizedBox(width: S.xs),
                 Text(context.t('export_note'), style: tt.bodySmall),
               ],
@@ -219,6 +247,44 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+/// A referred child still waiting for a blood test: where to find them and how to call.
+class _FollowRow extends StatelessWidget {
+  const _FollowRow({required this.s, required this.now});
+  final Screening s;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final late = s.overdue(now);
+    final where = [s.village, if (s.isibo?.isNotEmpty ?? false) s.isibo!, if (s.healthCentre?.isNotEmpty ?? false) s.healthCentre!].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(S.lg, S.md, S.sm, S.md),
+      child: Row(children: [
+        IconBadge(s.sex == 'F' ? Icons.face_3_outlined : Icons.face_outlined,
+            color: late ? C.warn : C.brand, bg: late ? C.warnBg : C.brandSoft),
+        const SizedBox(width: S.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(s.displayName ?? context.t('slip_no_code'), style: tt.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(where, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              late ? context.t('fu_overdue') : '${context.t('slip_go_before')} ${fmtShortDate(context, s.dueBy)}',
+              style: tt.bodySmall?.copyWith(color: late ? C.warn : C.text2, fontWeight: FontWeight.w700),
+            ),
+          ]),
+        ),
+        if (s.caregiverPhone?.isNotEmpty ?? false)
+          IconButton(
+            tooltip: context.t('call'),
+            onPressed: () => callPhone(s.caregiverPhone!),
+            icon: const Icon(Icons.call_outlined, color: C.brand),
+          ),
+      ]),
     );
   }
 }

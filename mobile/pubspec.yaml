@@ -45,6 +45,7 @@ dependencies:
   share_plus: ^13.3.1
   pdf: ^3.13.1
   crypto: ^3.0.8
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +74,7 @@ flutter:
     - assets/brand/symbol_white.png
     - assets/brand/symbol_color.png
     - assets/brand/wordmark.png
+    - assets/geo/rwanda_locations.json
     - assets/fonts/Manrope-Regular.ttf
     - assets/fonts/Manrope-Bold.ttf
   fonts:

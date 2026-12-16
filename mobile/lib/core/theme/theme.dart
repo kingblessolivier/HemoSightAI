@@ -24,17 +24,18 @@ ThemeData buildTheme() {
   );
   const text = TextTheme(
     displaySmall: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.8, height: 1.15, color: C.ink),
-    headlineSmall: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.4, height: 1.2, color: C.ink),
-    titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: C.ink),
-    titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink),
-    titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: C.ink),
-    bodyLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, height: 1.45, color: C.ink),
+    headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.2, color: C.ink),
+    titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3, color: C.ink),
+    titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: C.ink),
+    titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink),
+    bodyLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, height: 1.45, color: C.ink),
     bodyMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, height: 1.45, color: C.text2),
-    bodySmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, height: 1.4, color: C.muted),
-    labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.1),
-    labelMedium: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.text2),
-    labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.3, color: C.muted),
+    bodySmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.4, color: C.muted),
+    labelLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+    labelMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: C.text2),
+    labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.0, color: C.muted),
   );
+
   final base = ThemeData(useMaterial3: true, colorScheme: scheme, fontFamily: _font, textTheme: text);
   return base.copyWith(
     scaffoldBackgroundColor: C.bg,
@@ -51,11 +52,11 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(58),
         backgroundColor: C.brand,
         foregroundColor: Colors.white,
         disabledBackgroundColor: C.line,
-        textStyle: const TextStyle(fontFamily: _font, fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: _font, fontSize: 17, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: R.controlR),
       ),
     ),
@@ -64,7 +65,7 @@ ThemeData buildTheme() {
         minimumSize: const Size.fromHeight(56),
         foregroundColor: C.ink,
         side: const BorderSide(color: C.line, width: 1.5),
-        textStyle: const TextStyle(fontFamily: _font, fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: _font, fontSize: 17, fontWeight: FontWeight.w700),
         shape: RoundedRectangleBorder(borderRadius: R.controlR),
       ),
     ),
@@ -78,7 +79,7 @@ ThemeData buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: C.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       hintStyle: const TextStyle(color: C.muted, fontWeight: FontWeight.w500),
       labelStyle: const TextStyle(color: C.text2, fontWeight: FontWeight.w600),
       border: OutlineInputBorder(
@@ -101,14 +102,14 @@ ThemeData buildTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: C.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: C.brand,
-      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      height: 74,
+      indicatorColor: C.brandSoft,
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      height: 80,
       elevation: 0,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(fontFamily: _font, fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? C.brand : C.muted),
       ),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? Colors.white : C.muted, size: 24)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? C.brand : C.text2, size: 26)),
     ),
     dividerTheme: const DividerThemeData(color: C.line, thickness: 1, space: 1),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -130,10 +131,10 @@ ThemeData buildTheme() {
     ),
     chipTheme: ChipThemeData(
       backgroundColor: C.surface,
-      selectedColor: C.brand,
+      selectedColor: C.brandSoft,
       side: const BorderSide(color: C.line),
-      labelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 14, color: C.ink),
-      secondaryLabelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 14, color: Colors.white),
+      labelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w600, fontSize: 15, color: C.ink),
+      secondaryLabelStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 15, color: C.brand),
       iconTheme: const IconThemeData(size: 18),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(40)),
       showCheckmark: false,
@@ -142,8 +143,8 @@ ThemeData buildTheme() {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         backgroundColor: C.surface,
-        selectedBackgroundColor: C.brand,
-        selectedForegroundColor: Colors.white,
+        selectedBackgroundColor: C.brandSoft,
+        selectedForegroundColor: C.brand,
         foregroundColor: C.text2,
         side: const BorderSide(color: C.line),
         textStyle: const TextStyle(fontFamily: _font, fontWeight: FontWeight.w700, fontSize: 14),

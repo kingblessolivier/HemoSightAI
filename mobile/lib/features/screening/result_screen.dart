@@ -56,7 +56,7 @@ class _ResultScreenState extends State<ResultScreen> {
       },
       child: BrandPage(
         title: context.t('new_screening'),
-        gradient: refer ? C.referGradient : C.okGradient,
+        color: refer ? C.refer : C.ok,
         leading: IconButton(tooltip: context.t('close'), onPressed: finish, icon: const Icon(Icons.close_rounded)),
         header: Semantics(
           liveRegion: true,
@@ -73,9 +73,8 @@ class _ResultScreenState extends State<ResultScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 10))],
-                  ),
-                  child: Icon(refer ? Icons.bloodtype_rounded : Icons.check_rounded, color: refer ? C.refer : C.ok, size: 44),
+                                      ),
+                  child: Icon(refer ? Icons.bloodtype_outlined : Icons.check_rounded, color: refer ? C.refer : C.ok, size: 44),
                 ),
               ),
               const SizedBox(height: S.lg),
@@ -122,7 +121,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.receipt_long_rounded, size: 20),
+                    const Icon(Icons.receipt_long_outlined, size: 22),
                     const SizedBox(width: S.sm),
                     Text(context.t('show_slip')),
                   ],
@@ -139,12 +138,14 @@ class _ResultScreenState extends State<ResultScreen> {
           ],
         ),
         children: [
+          Reveal(child: Panel(padding: EdgeInsets.zero, child: ChildRow(s: s, trailing: const SizedBox.shrink()))),
+          const SizedBox(height: S.md),
           Reveal(
             index: 1,
             child: Panel(
               child: Row(
                 children: [
-                  IconBadge(refer ? Icons.local_hospital_rounded : Icons.verified_rounded, gradient: refer ? C.referGradient : C.okGradient),
+                  IconBadge(refer ? Icons.local_hospital_outlined : Icons.verified_outlined, color: refer ? C.refer : C.ok, bg: refer ? C.referBg : C.okBg),
                   const SizedBox(width: S.lg),
                   Expanded(
                     child: Column(
@@ -169,7 +170,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 children: [
                   Row(
                     children: [
-                      const IconBadge(Icons.record_voice_over_rounded, gradient: C.warnGradient, size: 36),
+                      const IconBadge(Icons.record_voice_over_outlined, size: 40),
                       const SizedBox(width: S.md),
                       Expanded(child: Text(context.t('tell_caregiver'), style: tt.titleSmall)),
                       Container(

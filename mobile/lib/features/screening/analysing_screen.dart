@@ -53,6 +53,12 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
       id: AppState.newId(),
       createdAt: DateTime.now(),
       childCode: widget.draft.childCode,
+      childName: widget.draft.childName,
+      isibo: widget.draft.isibo,
+      location: widget.draft.location,
+      caregiverPhone: widget.draft.caregiverPhone,
+      healthCentre: widget.draft.healthCentre,
+      risks: widget.draft.risks,
       ageMonths: widget.draft.ageMonths,
       sex: widget.draft.sex,
       village: widget.draft.village,
@@ -83,8 +89,8 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
         child: Scaffold(
-          body: Container(
-            decoration: const BoxDecoration(gradient: C.heroGradient),
+          body: BrandBackground(
+            curved: false,
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(S.xxl),

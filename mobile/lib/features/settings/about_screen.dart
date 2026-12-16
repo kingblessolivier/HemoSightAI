@@ -12,7 +12,7 @@ class AboutScreen extends StatelessWidget {
     final app = context.app;
     final tt = Theme.of(context).textTheme;
     final v = app.meta.validation;
-    Widget section(IconData icon, Gradient g, String title, Widget body, int i) => Reveal(
+    Widget section(IconData icon, String title, Widget body, int i) => Reveal(
       index: i,
       child: Padding(
         padding: const EdgeInsets.only(bottom: S.md),
@@ -20,7 +20,7 @@ class AboutScreen extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconBadge(icon, gradient: g, size: 40),
+              Icon(icon, color: C.brand, size: 28),
               const SizedBox(width: S.lg),
               Expanded(
                 child: Column(
@@ -74,11 +74,10 @@ class AboutScreen extends StatelessWidget {
         ],
       ),
       children: [
-        section(Icons.remove_red_eye_rounded, C.heroGradient, context.t('about_what'), Text(context.t('about_what_body'), style: tt.titleSmall), 0),
+        section(Icons.visibility_outlined, context.t('about_what'), Text(context.t('about_what_body'), style: tt.titleSmall), 0),
         if (v != null)
           section(
-            Icons.analytics_rounded,
-            C.violetGradient,
+            Icons.analytics_outlined,
             context.t('about_accuracy'),
             Column(
               children: [
@@ -90,22 +89,22 @@ class AboutScreen extends StatelessWidget {
             1,
           ),
         section(
-          Icons.dataset_rounded,
-          C.okGradient,
+          Icons.dataset_outlined,
           context.t('about_data'),
           Text(app.meta.trainingData ?? (app.meta.standIn ? 'Development stand-in model' : '-'), style: tt.titleSmall),
           2,
         ),
-        section(Icons.warning_rounded, C.warnGradient, context.t('about_limits'), Text(context.t('about_limits_body'), style: tt.titleSmall), 3),
+        section(Icons.warning_amber_rounded, context.t('about_limits'), Text(context.t('about_limits_body'), style: tt.titleSmall), 3),
         section(
-          Icons.groups_rounded,
-          C.referGradient,
+          Icons.groups_outlined,
           context.t('about_team'),
           Text('NSENGIMANA Olivier · NIYONTEZE Alphonse · MUNEZERO Michel · NSHIMIYIMANA Thacien', style: tt.titleSmall),
           4,
         ),
         const SizedBox(height: S.md),
         Text('Manrope (OFL) · Ghana conjunctiva, Eyes-defy-anemia (CC BY 4.0) · PACE Institute', style: tt.bodySmall, textAlign: TextAlign.center),
+        const SizedBox(height: S.xs),
+        Text(context.t('locations_credit'), style: tt.bodySmall, textAlign: TextAlign.center),
       ],
     );
   }

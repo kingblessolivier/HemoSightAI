@@ -8,19 +8,17 @@ import '../../core/theme/tokens.dart';
 import '../../widgets/common.dart';
 
 class _Page {
-  const _Page(this.icon, this.title, this.body, this.color, this.gradient, this.chips);
+  const _Page(this.icon, this.title, this.body, this.chips);
   final IconData icon;
   final String title, body;
-  final Color color;
-  final LinearGradient gradient;
   final List<IconData> chips;
 }
 
 const _pages = [
-  _Page(Icons.remove_red_eye_rounded, 'ob1_title', 'ob1_body', C.brand, C.heroGradient, [Icons.child_care_rounded, Icons.photo_camera_rounded]),
-  _Page(Icons.wb_sunny_rounded, 'ob2_title', 'ob2_body', Color(0xFFE07B00), C.warnGradient, [Icons.flash_off_rounded, Icons.touch_app_rounded]),
-  _Page(Icons.lock_rounded, 'ob3_title', 'ob3_body', C.ok, C.okGradient, [Icons.wifi_off_rounded, Icons.no_photography_rounded]),
-  _Page(Icons.bloodtype_rounded, 'ob4_title', 'ob4_body', C.refer, C.referGradient, [Icons.local_hospital_rounded, Icons.science_rounded]),
+  _Page(Icons.visibility_outlined, 'ob1_title', 'ob1_body', [Icons.child_care_outlined, Icons.photo_camera_outlined]),
+  _Page(Icons.wb_sunny_outlined, 'ob2_title', 'ob2_body', [Icons.flash_off_outlined, Icons.touch_app_outlined]),
+  _Page(Icons.lock_outline_rounded, 'ob3_title', 'ob3_body', [Icons.wifi_off_rounded, Icons.no_photography_outlined]),
+  _Page(Icons.bloodtype_outlined, 'ob4_title', 'ob4_body', [Icons.local_hospital_outlined, Icons.science_outlined]),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -54,7 +52,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final last = _i == _pages.length - 1;
-    final page = _pages[_i];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
@@ -64,16 +61,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
             final artH = box.maxHeight * 0.56;
             return Stack(
               children: [
-                // colour block: its gradient blends from page to page
-                AnimatedContainer(
-                  duration: M.slow,
-                  curve: M.curve,
-                  height: artH,
-                  decoration: BoxDecoration(
-                    gradient: page.gradient,
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(44)),
-                  ),
-                ),
+                SizedBox(height: artH, child: const BrandBackground()),
                 PageView.builder(
                   controller: _ctrl,
                   itemCount: _pages.length,
@@ -97,7 +85,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                           padding: const EdgeInsets.fromLTRB(S.xxl, S.xxl, S.xxl, 0),
                           child: Column(
                             children: [
-                              Text(context.t(_pages[i].title), style: tt.displaySmall?.copyWith(fontSize: 28), textAlign: TextAlign.center),
+                              Text(context.t(_pages[i].title), style: tt.headlineSmall?.copyWith(fontSize: 28), textAlign: TextAlign.center),
                               const SizedBox(height: S.md),
                               Text(
                                 context.t(_pages[i].body),
@@ -157,13 +145,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                                 margin: const EdgeInsets.symmetric(horizontal: 4),
                                 width: on ? 28 : 8,
                                 height: 8,
-                                decoration: BoxDecoration(color: on ? page.color : C.line, borderRadius: BorderRadius.circular(8)),
+                                decoration: BoxDecoration(color: on ? C.brand : C.line, borderRadius: BorderRadius.circular(8)),
                               );
                             }),
                           ),
                           const SizedBox(height: S.xxl),
                           FilledButton(
-                            style: FilledButton.styleFrom(backgroundColor: C.ink),
                             onPressed: _next,
                             child: AnimatedSwitcher(
                               duration: M.fast,
@@ -209,7 +196,7 @@ class _Illustration extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.08),
         boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10))],
       ),
-      child: Icon(i, color: page.color, size: size * 0.12),
+      child: Icon(i, color: C.brand, size: size * 0.12),
     );
     return SizedBox(
       width: size,
@@ -241,7 +228,7 @@ class _Illustration extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [BoxShadow(color: Color(0x40000000), blurRadius: 32, offset: Offset(0, 14))],
                   ),
-                  child: Icon(page.icon, color: page.color, size: size * 0.21),
+                  child: Icon(page.icon, color: C.brand, size: size * 0.21),
                 ),
               ),
               Positioned(left: 0, top: size * 0.12 + 6 * a, child: chip(page.chips[0])),

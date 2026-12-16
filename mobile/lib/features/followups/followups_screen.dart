@@ -19,7 +19,6 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.app;
-    final tt = Theme.of(context).textTheme;
     return FutureBuilder(
       key: ValueKey(app.revision),
       future: app.db.screenings(),
@@ -32,80 +31,31 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
         final list = [due, overdue, done][_tab];
         return BrandPage(
           title: context.t('fu_title'),
-          large: true,
-          header: Row(
-            children: [
-              for (final (i, (k, n)) in [('fu_due', due.length), ('fu_overdue', overdue.length), ('fu_done', done.length)].indexed) ...[
-                if (i > 0) const SizedBox(width: S.sm),
-                Expanded(
-                  child: _TabCount(label: context.t(k), n: n, selected: _tab == i, onTap: () => setState(() => _tab = i)),
-                ),
-              ],
-            ],
-          ),
           children: [
+            PillRow(children: [
+              for (final (i, (k, n)) in [('fu_due', due.length), ('fu_overdue', overdue.length), ('fu_done', done.length)].indexed)
+                PillChip(label: '${context.t(k)}  $n', selected: _tab == i, onTap: () => setState(() => _tab = i)),
+            ]),
+            const SizedBox(height: S.lg),
             AnimatedSwitcher(
               duration: M.med,
               switchInCurve: M.emphasized,
               transitionBuilder: (c, a) => FadeTransition(
                 opacity: a,
-                child: SlideTransition(
-                  position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a),
-                  child: c,
-                ),
+                child: SlideTransition(position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(a), child: c),
               ),
               child: Column(
                 key: ValueKey(_tab),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: list.isEmpty
-                    ? [
-                        Panel(
-                          child: EmptyState(icon: Icons.assignment_turned_in_rounded, title: context.t('fu_empty')),
-                        ),
-                      ]
+                    ? [Panel(child: EmptyState(icon: Icons.assignment_turned_in_outlined, title: context.t('fu_empty')))]
                     : [
                         for (final (i, s) in list.indexed)
                           Reveal(
                             index: i,
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: S.md),
-                              child: Panel(
-                                padding: const EdgeInsets.all(S.lg),
-                                onTap: s.pending ? () => _record(context, s) : null,
-                                child: Row(
-                                  children: [
-                                    IconBadge(
-                                      s.sex == 'F' ? Icons.face_3_rounded : Icons.face_rounded,
-                                      gradient: s.overdue(now) ? C.warnGradient : (s.pending ? C.heroGradient : C.okGradient),
-                                    ),
-                                    const SizedBox(width: S.md),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(s.childCode ?? context.t('slip_no_code'), style: tt.titleMedium),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '${context.t('months_short', args: {'n': s.ageMonths})} · ${s.village} · ${fmtShortDate(context, s.createdAt)}',
-                                            style: tt.bodySmall,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: S.sm),
-                                          OutcomePill(s),
-                                        ],
-                                      ),
-                                    ),
-                                    if (s.pending)
-                                      Container(
-                                        width: 36,
-                                        height: 36,
-                                        decoration: const BoxDecoration(color: C.brand, shape: BoxShape.circle),
-                                        child: const Icon(Icons.edit_rounded, color: Colors.white, size: 18),
-                                      ),
-                                  ],
-                                ),
-                              ),
+                              child: _FollowCard(s: s, now: now, onTap: s.pending ? () => _record(context, s) : null),
                             ),
                           ),
                       ],
@@ -174,7 +124,7 @@ class _OutcomeSheetState extends State<_OutcomeSheet> {
         children: [
           Text(context.t('enter_hb'), style: tt.headlineSmall),
           const SizedBox(height: S.xs),
-          Text(widget.s.childCode ?? context.t('slip_no_code'), style: tt.bodyMedium),
+          Text(widget.s.displayName ?? context.t('slip_no_code'), style: tt.bodyMedium),
           const SizedBox(height: S.xl),
           TextField(
             controller: _hb,
@@ -195,43 +145,58 @@ class _OutcomeSheetState extends State<_OutcomeSheet> {
   }
 }
 
-/// One of the three counters in the header; doubles as the tab switch.
-class _TabCount extends StatelessWidget {
-  const _TabCount({required this.label, required this.n, required this.selected, required this.onTap});
-  final String label;
-  final int n;
-  final bool selected;
-  final VoidCallback onTap;
+/// One referred child: who, where, which health centre, and the caregiver's phone.
+class _FollowCard extends StatelessWidget {
+  const _FollowCard({required this.s, required this.now, this.onTap});
+  final Screening s;
+  final DateTime now;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: M.med,
-          curve: M.curve,
-          padding: const EdgeInsets.symmetric(horizontal: S.md, vertical: S.md),
-          decoration: BoxDecoration(color: selected ? Colors.white : Colors.white.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(18)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$n',
-                style: TextStyle(color: selected ? C.brand : Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
-              ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: selected ? C.ink : C.onDark2, fontSize: 12, fontWeight: FontWeight.w700),
-              ),
-            ],
+    final tt = Theme.of(context).textTheme;
+    final place = [s.village, if (s.isibo?.isNotEmpty ?? false) s.isibo!].join(' · ');
+    Widget line(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(children: [
+            Icon(icon, size: 17, color: C.muted),
+            const SizedBox(width: 6),
+            Expanded(child: Text(text, style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
+        );
+    return Panel(
+      padding: const EdgeInsets.all(S.lg),
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          IconBadge(s.sex == 'F' ? Icons.face_3_outlined : Icons.face_outlined),
+          const SizedBox(width: S.md),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.displayName ?? context.t('slip_no_code'), style: tt.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('${context.t('months_short', args: {'n': s.ageMonths})} · ${context.t('referred_on', args: {'d': fmtShortDate(context, s.createdAt)})}',
+                  style: tt.bodySmall),
+            ]),
           ),
-        ),
-      ),
+          if (s.caregiverPhone?.isNotEmpty ?? false)
+            IconButton.outlined(
+              tooltip: context.t('call'),
+              onPressed: () => callPhone(s.caregiverPhone!),
+              icon: const Icon(Icons.call_outlined, color: C.brand),
+              style: IconButton.styleFrom(side: const BorderSide(color: C.line)),
+            ),
+        ]),
+        const SizedBox(height: S.sm),
+        line(Icons.location_on_outlined, place),
+        if (s.healthCentre?.isNotEmpty ?? false) line(Icons.local_hospital_outlined, s.healthCentre!),
+        const SizedBox(height: S.md),
+        Row(children: [
+          OutcomePill(s),
+          const Spacer(),
+          if (onTap != null) Text(context.t('record_outcome'), style: const TextStyle(color: C.brand, fontWeight: FontWeight.w700, fontSize: 15)),
+          if (onTap != null) const Icon(Icons.chevron_right_rounded, color: C.brand),
+        ]),
+      ]),
     );
   }
 }
