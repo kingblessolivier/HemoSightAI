@@ -1,0 +1,186 @@
+{
+  "hb": {
+    "count": 710.0,
+    "mean": 10.36,
+    "std": 2.26,
+    "min": 3.1,
+    "25%": 8.9,
+    "50%": 10.3,
+    "75%": 12.1,
+    "max": 15.0
+  },
+  "colour": {
+    "mean_r": {
+      "spearman_vs_hb": 0.07,
+      "p": 0.116,
+      "auroc_anemic": 0.537,
+      "higher_in": "not anemic"
+    },
+    "mean_g": {
+      "spearman_vs_hb": -0.045,
+      "p": 0.309,
+      "auroc_anemic": 0.53,
+      "higher_in": "anemic"
+    },
+    "mean_b": {
+      "spearman_vs_hb": -0.054,
+      "p": 0.228,
+      "auroc_anemic": 0.535,
+      "higher_in": "anemic"
+    },
+    "brightness": {
+      "spearman_vs_hb": -0.014,
+      "p": 0.757,
+      "auroc_anemic": 0.512,
+      "higher_in": "anemic"
+    },
+    "r_share": {
+      "spearman_vs_hb": 0.14,
+      "p": 0.002,
+      "auroc_anemic": 0.586,
+      "higher_in": "not anemic"
+    },
+    "g_share": {
+      "spearman_vs_hb": -0.149,
+      "p": 0.001,
+      "auroc_anemic": 0.598,
+      "higher_in": "anemic"
+    },
+    "r_over_g": {
+      "spearman_vs_hb": 0.151,
+      "p": 0.001,
+      "auroc_anemic": 0.594,
+      "higher_in": "not anemic"
+    },
+    "conj_pixels": {
+      "spearman_vs_hb": 0.059,
+      "p": 0.186,
+      "auroc_anemic": 0.539,
+      "higher_in": "not anemic"
+    }
+  },
+  "hospital": {
+    "Ahmadiyya Muslim Hospital": {
+      "n": 92,
+      "anemic_share": 0.609,
+      "mean_r": 186.172,
+      "mean_g": 126.091,
+      "brightness": 142.811,
+      "r_share": 0.444
+    },
+    "Bolgatanga Regional Hospital": {
+      "n": 67,
+      "anemic_share": 0.537,
+      "mean_r": 177.583,
+      "mean_g": 118.031,
+      "brightness": 134.755,
+      "r_share": 0.454
+    },
+    "Ejusu Government Hospital": {
+      "n": 25,
+      "anemic_share": 0.64,
+      "mean_r": 181.509,
+      "mean_g": 134.378,
+      "brightness": 147.741,
+      "r_share": 0.412
+    },
+    "Holy Family Hospital": {
+      "n": 5,
+      "anemic_share": 0.8,
+      "mean_r": 183.44,
+      "mean_g": 116.872,
+      "brightness": 135.558,
+      "r_share": 0.459
+    },
+    "Kintampo Municipal Hospital": {
+      "n": 46,
+      "anemic_share": 0.63,
+      "mean_r": 168.497,
+      "mean_g": 111.995,
+      "brightness": 127.935,
+      "r_share": 0.444
+    },
+    "Komfo Anokye Teaching Hospital": {
+      "n": 100,
+      "anemic_share": 0.48,
+      "mean_r": 174.83,
+      "mean_g": 116.694,
+      "brightness": 133.123,
+      "r_share": 0.449
+    },
+    "Manhyia District Hospital": {
+      "n": 31,
+      "anemic_share": 0.71,
+      "mean_r": 176.19,
+      "mean_g": 122.604,
+      "brightness": 137.671,
+      "r_share": 0.436
+    },
+    "Nkawie-Toase Government Hospital": {
+      "n": 61,
+      "anemic_share": 0.754,
+      "mean_r": 190.228,
+      "mean_g": 131.316,
+      "brightness": 147.535,
+      "r_share": 0.444
+    },
+    "SDA Hospital": {
+      "n": 7,
+      "anemic_share": 0.857,
+      "mean_r": 221.027,
+      "mean_g": 165.781,
+      "brightness": 181.304,
+      "r_share": 0.408
+    },
+    "Sunyani Municipal Hospital": {
+      "n": 67,
+      "anemic_share": 0.522,
+      "mean_r": 172.354,
+      "mean_g": 112.507,
+      "brightness": 129.639,
+      "r_share": 0.452
+    }
+  },
+  "inside_hospital": {
+    "Ahmadiyya Muslim Hospital": {
+      "n": 92,
+      "auroc_r_share": 0.665,
+      "direction": "-"
+    },
+    "Bolgatanga Regional Hospital": {
+      "n": 67,
+      "auroc_r_share": 0.591,
+      "direction": "-"
+    },
+    "Ejusu Government Hospital": {
+      "n": 25,
+      "auroc_r_share": 0.604,
+      "direction": "-"
+    },
+    "Kintampo Municipal Hospital": {
+      "n": 46,
+      "auroc_r_share": 0.515,
+      "direction": "-"
+    },
+    "Komfo Anokye Teaching Hospital": {
+      "n": 100,
+      "auroc_r_share": 0.547,
+      "direction": "-"
+    },
+    "Manhyia District Hospital": {
+      "n": 31,
+      "auroc_r_share": 0.707,
+      "direction": "-"
+    },
+    "Nkawie-Toase Government Hospital": {
+      "n": 61,
+      "auroc_r_share": 0.603,
+      "direction": "-"
+    },
+    "Sunyani Municipal Hospital": {
+      "n": 67,
+      "auroc_r_share": 0.512,
+      "direction": "+"
+    }
+  }
+}
