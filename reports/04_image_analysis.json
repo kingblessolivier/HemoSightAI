@@ -1,0 +1,96 @@
+{
+  "prep": {
+    "fill_before": 0.23573811848958334,
+    "fill_after": 0.31300862630208337,
+    "glare": 0.0
+  },
+  "glare_over_5pct": 12,
+  "single": {
+    "lab_a_mean": {
+      "spearman_hb": 0.192,
+      "auroc": 0.617
+    },
+    "lab_a_p75": {
+      "spearman_hb": 0.179,
+      "auroc": 0.608
+    },
+    "redness_p10": {
+      "spearman_hb": 0.15,
+      "auroc": 0.598
+    },
+    "green_share": {
+      "spearman_hb": -0.147,
+      "auroc": 0.595
+    },
+    "redness_p90": {
+      "spearman_hb": 0.151,
+      "auroc": 0.593
+    },
+    "redness_mean": {
+      "spearman_hb": 0.148,
+      "auroc": 0.591
+    },
+    "redness_p50": {
+      "spearman_hb": 0.138,
+      "auroc": 0.583
+    },
+    "red_share": {
+      "spearman_hb": 0.138,
+      "auroc": 0.583
+    },
+    "vessel_share": {
+      "spearman_hb": 0.121,
+      "auroc": 0.576
+    },
+    "saturation_mean": {
+      "spearman_hb": 0.119,
+      "auroc": 0.57
+    },
+    "redness_spread": {
+      "spearman_hb": 0.111,
+      "auroc": 0.566
+    },
+    "lab_b_mean": {
+      "spearman_hb": 0.082,
+      "auroc": 0.532
+    },
+    "glare_share": {
+      "spearman_hb": -0.046,
+      "auroc": 0.517
+    },
+    "lab_l_mean": {
+      "spearman_hb": -0.008,
+      "auroc": 0.508
+    }
+  },
+  "ladder": {
+    "1 mean colour (baseline)": {
+      "recall": 0.628,
+      "specificity": 0.586,
+      "f1": 0.657,
+      "auroc": 0.605,
+      "auroc_95ci": "0.56-0.66"
+    },
+    "2 + colour and redness features": {
+      "recall": 0.654,
+      "specificity": 0.542,
+      "f1": 0.666,
+      "auroc": 0.627,
+      "auroc_95ci": "0.58-0.68"
+    },
+    "3 + age and sex": {
+      "recall": 0.624,
+      "specificity": 0.537,
+      "f1": 0.644,
+      "auroc": 0.637,
+      "auroc_95ci": "0.59-0.69"
+    },
+    "4 gradient boosting instead of logistic": {
+      "recall": 0.651,
+      "specificity": 0.562,
+      "f1": 0.668,
+      "auroc": 0.622,
+      "auroc_95ci": "0.57-0.67"
+    }
+  }
+}

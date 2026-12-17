@@ -52,3 +52,6 @@ data/CP-Anemic/
 
 # Derived from CP-AnemiC (not re-shared)
 data/processed/
+
+# Trained weights (large binaries)
+models/
