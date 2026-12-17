@@ -1,0 +1,15 @@
+mobilenet_v2_simple fold 1/5 AUROC 0.591 at 7.5 min
+mobilenet_v2_simple fold 2/5 AUROC 0.631 at 15.1 min
+mobilenet_v2_simple fold 3/5 AUROC 0.515 at 25.1 min
+mobilenet_v2_simple fold 4/5 AUROC 0.567 at 31.1 min
+mobilenet_v2_simple fold 5/5 AUROC 0.593 at 36.9 min
+mobilenet_v2_new fold 1/5 AUROC 0.606 at 5.8 min
+mobilenet_v2_new fold 2/5 AUROC 0.687 at 11.1 min
+mobilenet_v2_new fold 3/5 AUROC 0.525 at 16.6 min
+mobilenet_v2_new fold 4/5 AUROC 0.687 at 22.2 min
+mobilenet_v2_new fold 5/5 AUROC 0.634 at 27.7 min
+efficientnet_b0_new fold 1/5 AUROC 0.664 at 14.9 min
+efficientnet_b0_new fold 2/5 AUROC 0.705 at 27.2 min
+efficientnet_b0_new fold 3/5 AUROC 0.483 at 40.6 min
+efficientnet_b0_new fold 4/5 AUROC 0.667 at 56.7 min
+efficientnet_b0_new fold 5/5 AUROC 0.698 at 72.7 min

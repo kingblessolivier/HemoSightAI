@@ -1,0 +1,254 @@
+{
+  "model": "mobilenet_v2+efficientnet_b0",
+  "threshold": 0.379178,
+  "cv_auroc": 0.6522960954805435,
+  "val": {
+    "n": 105,
+    "threshold": 0.379178,
+    "tp": 53.0,
+    "fn": 11.0,
+    "fp": 25.0,
+    "tn": 16.0,
+    "recall": 0.828125,
+    "specificity": 0.3902439024390244,
+    "precision": 0.6794871794871795,
+    "f1": 0.7464788732394365,
+    "accuracy": 0.6571428571428571,
+    "auroc": 0.6772103658536585
+  },
+  "app_vs_notebook_max_diff": 5.5515273828521394e-06,
+  "seconds_per_photo": 0.19637712836265564,
+  "test": {
+    "final @0.379": {
+      "n": 104.0,
+      "threshold": 0.379,
+      "tp": 56.0,
+      "fn": 6.0,
+      "fp": 32.0,
+      "tn": 10.0,
+      "recall": 0.903,
+      "specificity": 0.238,
+      "precision": 0.636,
+      "f1": 0.747,
+      "accuracy": 0.635,
+      "auroc": 0.727,
+      "recall_95ci": "0.83-0.97",
+      "specificity_95ci": "0.12-0.37",
+      "precision_95ci": "0.54-0.74",
+      "f1_95ci": "0.67-0.82",
+      "auroc_95ci": "0.63-0.82"
+    },
+    "final @0.5": {
+      "n": 104.0,
+      "threshold": 0.5,
+      "tp": 44.0,
+      "fn": 18.0,
+      "fp": 15.0,
+      "tn": 27.0,
+      "recall": 0.71,
+      "specificity": 0.643,
+      "precision": 0.746,
+      "f1": 0.727,
+      "accuracy": 0.683,
+      "auroc": 0.727,
+      "recall_95ci": NaN,
+      "specificity_95ci": NaN,
+      "precision_95ci": NaN,
+      "f1_95ci": NaN,
+      "auroc_95ci": NaN
+    },
+    "mean colour @0.435": {
+      "n": 104.0,
+      "threshold": 0.435,
+      "tp": 53.0,
+      "fn": 9.0,
+      "fp": 30.0,
+      "tn": 12.0,
+      "recall": 0.855,
+      "specificity": 0.286,
+      "precision": 0.639,
+      "f1": 0.731,
+      "accuracy": 0.625,
+      "auroc": 0.56,
+      "recall_95ci": "0.77-0.94",
+      "specificity_95ci": "0.15-0.43",
+      "precision_95ci": "0.54-0.74",
+      "f1_95ci": "0.65-0.81",
+      "auroc_95ci": "0.44-0.68"
+    },
+    "naive (everyone anemic)": {
+      "n": 104.0,
+      "threshold": 0.5,
+      "tp": 62.0,
+      "fn": 0.0,
+      "fp": 42.0,
+      "tn": 0.0,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "precision": 0.596,
+      "f1": 0.747,
+      "accuracy": 0.596,
+      "auroc": NaN,
+      "recall_95ci": NaN,
+      "specificity_95ci": NaN,
+      "precision_95ci": NaN,
+      "f1_95ci": NaN,
+      "auroc_95ci": NaN
+    }
+  },
+  "test_groups": [
+    {
+      "group": "age_group: 24m",
+      "n": 20,
+      "anemic": 11.0,
+      "recall": 0.9090909090909091,
+      "specificity": 0.2222222222222222,
+      "f1": 0.7142857142857143,
+      "auroc": 0.5252525252525253
+    },
+    {
+      "group": "age_group: 36m",
+      "n": 18,
+      "anemic": 11.0,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "f1": 0.7586206896551725,
+      "auroc": 0.6493506493506495
+    },
+    {
+      "group": "age_group: 48m",
+      "n": 23,
+      "anemic": 11.0,
+      "recall": 0.6363636363636364,
+      "specificity": 0.3333333333333333,
+      "f1": 0.5384615384615385,
+      "auroc": 0.5757575757575758
+    },
+    {
+      "group": "age_group: 6-12m",
+      "n": 33,
+      "anemic": 26.0,
+      "recall": 1.0,
+      "specificity": 0.2857142857142857,
+      "f1": 0.9122807017543859,
+      "auroc": 0.7582417582417582
+    },
+    {
+      "group": "age_group: 60m",
+      "n": 10,
+      "anemic": 3.0,
+      "recall": 0.6666666666666666,
+      "specificity": 0.2857142857142857,
+      "f1": 0.4,
+      "auroc": 0.5714285714285714
+    },
+    {
+      "group": "sex: Female",
+      "n": 42,
+      "anemic": 21.0,
+      "recall": 0.9047619047619048,
+      "specificity": 0.14285714285714285,
+      "f1": 0.6551724137931034,
+      "auroc": 0.780045351473923
+    },
+    {
+      "group": "sex: Male",
+      "n": 62,
+      "anemic": 41.0,
+      "recall": 0.9024390243902439,
+      "specificity": 0.3333333333333333,
+      "f1": 0.8043478260869564,
+      "auroc": 0.7166085946573751
+    },
+    {
+      "group": "hospital: Ahmadiyya Muslim Hospital",
+      "n": 20,
+      "anemic": 10.0,
+      "recall": 1.0,
+      "specificity": 0.2,
+      "f1": 0.7142857142857143,
+      "auroc": 0.81
+    },
+    {
+      "group": "hospital: Bolgatanga Regional Hospital",
+      "n": 12,
+      "anemic": 6.0,
+      "recall": 1.0,
+      "specificity": 0.3333333333333333,
+      "f1": 0.7499999999999999,
+      "auroc": 0.6944444444444444
+    },
+    {
+      "group": "hospital: Ejusu Government Hospital",
+      "n": 4,
+      "anemic": 4.0,
+      "recall": 0.25,
+      "specificity": NaN,
+      "f1": 0.4,
+      "auroc": NaN
+    },
+    {
+      "group": "hospital: Holy Family Hospital",
+      "n": 1,
+      "anemic": 1.0,
+      "recall": 1.0,
+      "specificity": NaN,
+      "f1": 1.0,
+      "auroc": NaN
+    },
+    {
+      "group": "hospital: Kintampo Municipal Hospital",
+      "n": 3,
+      "anemic": 2.0,
+      "recall": 1.0,
+      "specificity": 0.0,
+      "f1": 0.8,
+      "auroc": 0.5
+    },
+    {
+      "group": "hospital: Komfo Anokye Teaching Hospital",
+      "n": 18,
+      "anemic": 6.0,
+      "recall": 1.0,
+      "specificity": 0.25,
+      "f1": 0.5714285714285715,
+      "auroc": 0.8333333333333334
+    },
+    {
+      "group": "hospital: Manhyia District Hospital",
+      "n": 6,
+      "anemic": 3.0,
+      "recall": 0.6666666666666666,
+      "specificity": 0.3333333333333333,
+      "f1": 0.5714285714285715,
+      "auroc": 0.7777777777777778
+    },
+    {
+      "group": "hospital: Nkawie-Toase Government Hospital",
+      "n": 15,
+      "anemic": 9.0,
+      "recall": 1.0,
+      "specificity": 0.16666666666666666,
+      "f1": 0.782608695652174,
+      "auroc": 0.7037037037037037
+    },
+    {
+      "group": "hospital: SDA Hospital",
+      "n": 4,
+      "anemic": 4.0,
+      "recall": 1.0,
+      "specificity": NaN,
+      "f1": 1.0,
+      "auroc": NaN
+    },
+    {
+      "group": "hospital: Sunyani Municipal Hospital",
+      "n": 21,
+      "anemic": 17.0,
+      "recall": 0.8823529411764706,
+      "specificity": 0.25,
+      "f1": 0.8571428571428571,
+      "auroc": 0.75
+    }
+  ]
+}
