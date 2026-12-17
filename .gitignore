@@ -49,3 +49,6 @@ app/staticfiles/
 
 # CP-AnemiC (shared by the authors for this course project; never re-share images)
 data/CP-Anemic/
+
+# Derived from CP-AnemiC (not re-shared)
+data/processed/
