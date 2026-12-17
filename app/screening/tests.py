@@ -3,6 +3,7 @@
 They use a stand-in model (random weights, same architecture) written to a temporary
 folder, so they test the plumbing, not the model's accuracy.
 """
+import importlib.util
 import io
 import json
 import tempfile
@@ -124,3 +125,34 @@ class ApiTests(SimpleTestCase):
         r = self.client.post("/check", {"photo": f})
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Likely")
+
+
+class OnnxBackendTests(SimpleTestCase):
+    """The hosted server uses the ONNX backend (D30); it must agree with PyTorch."""
+
+    def test_onnx_matches_torch(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name)
+        spec = importlib.util.spec_from_file_location(
+            "export_onnx", Path(__file__).resolve().parents[2] / "scripts" / "export_onnx.py")
+        export_onnx = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(export_onnx)
+        torch.manual_seed(0)
+        net = build_model("mobilenet_v2", pretrained=False).eval()
+        torch.save(net.state_dict(), d / "w.pt")
+        (d / "model_card.json").write_text(json.dumps({
+            "model": "test_model", "backbone": "mobilenet_v2", "weights_file": "w.pt", "threshold": 0.5,
+            "train_config": {"dropout": 0.3}, "limitations": ["test"],
+        }))
+        torch.onnx.export(export_onnx.PhoneModel(net).eval(), (torch.zeros(1, 128, 384, 3),), str(d / "hemosight.onnx"),
+                          input_names=["image"], output_names=["prob"], opset_version=17, dynamo=False)
+        (d / "model_meta.json").write_text(json.dumps({"model": "test_model", "threshold": 0.5}))
+
+        pt, ox = Predictor(d, backend="torch"), Predictor(d, backend="onnx")
+        self.assertEqual(ox.card["limitations"], ["test"], "model card details are kept for /about")
+        for raw, box in ((_png(crescent_cutout()), None), (_png(eye_photo()), (80, 140, 440, 120))):
+            a, b = pt.predict_bytes(raw, box), ox.predict_bytes(raw, box)
+            self.assertTrue(b.ok)
+            self.assertAlmostEqual(a.probability, b.probability, places=3)
+            self.assertEqual(a.label, b.label)

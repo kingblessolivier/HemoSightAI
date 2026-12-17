@@ -17,7 +17,11 @@ DEBUG = os.environ.get("HEMOSIGHT_DEBUG", "1") == "1"
 SECRET_KEY = os.environ.get("HEMOSIGHT_SECRET_KEY", "dev-only-key-change-me" if DEBUG else "")
 if not SECRET_KEY:
     raise RuntimeError("Set HEMOSIGHT_SECRET_KEY when HEMOSIGHT_DEBUG=0")
-ALLOWED_HOSTS = os.environ.get("HEMOSIGHT_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = [h for h in os.environ.get("HEMOSIGHT_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+# Render sets RENDER_EXTERNAL_HOSTNAME (e.g. hemosight.onrender.com) on its servers.
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h not in ("localhost", "127.0.0.1")]
 
 INSTALLED_APPS = [
     "django.contrib.staticfiles",
@@ -51,7 +55,19 @@ USE_I18N = False
 USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+            "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+                            if not DEBUG else "django.contrib.staticfiles.storage.StaticFilesStorage"}}
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
+
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # serves /static/ under gunicorn
+    # Hosted behind Render's HTTPS proxy (decision D30)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24

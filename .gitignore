@@ -39,3 +39,13 @@ reports/figures/01_samples_by_subset.png
 reports/figures/01_near_duplicate_pairs.png
 reports/figures/01_mixed_label_pairs.png
 reports/figures/04_errors.png
+
+# Web server copy of the ONNX model (downloaded at build time on Render, see D30)
+models/*.onnx
+models/model_meta.json
+
+# collectstatic output
+app/staticfiles/
+
+# CP-AnemiC (shared by the authors for this course project; never re-share images)
+data/CP-Anemic/
