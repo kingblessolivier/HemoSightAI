@@ -71,7 +71,7 @@ def load_predictor():
     models = Path(_setting("HEMOSIGHT_MODELS_DIR") or ROOT / "models")
     url, sha = _setting("HEMOSIGHT_MODEL_URL"), _setting("HEMOSIGHT_MODEL_SHA256")
     if url and sha:
-        models = Path(tempfile.gettempdir()) / "hemosight_model"
+        models = Path(tempfile.gettempdir()) / f"hemosight_model_{sha[:12]}"
         _fetch_model(url, sha, models)
     return Predictor(models)
 
