@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/data/db.dart';
 import 'core/l10n/strings.dart';
 import 'core/model/classifier.dart';
+import 'core/model/eyelid_finder.dart';
 import 'core/security/pin.dart';
 
 class AppState extends ChangeNotifier {
@@ -17,6 +18,7 @@ class AppState extends ChangeNotifier {
   final ModelMeta meta;
   final PinStore pins;
   final Classifier classifier = Classifier();
+  final EyelidFinder finder = EyelidFinder();
 
   bool unlocked = false;
   bool suppressLock = false; // while the camera app is open
@@ -28,6 +30,7 @@ class AppState extends ChangeNotifier {
     final meta = await ModelMeta.load();
     final s = AppState._(prefs, db, meta);
     s.classifier.load(); // warm up in the background
+    s.finder.load();
     return s;
   }
 

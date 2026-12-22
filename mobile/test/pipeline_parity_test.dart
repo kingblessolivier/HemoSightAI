@@ -1,13 +1,14 @@
 // Checks the Dart port of the image pipeline against the Python reference.
 //
-// Fixtures come from scripts/make_mobile_fixtures.py (not in git: they contain dataset
-// images). Without them the test is skipped.
+// Fixtures: CP-AnemiC test cut-outs pasted on a plain background, made by the fixture
+// script (not in git: they contain dataset images). Without them the test is skipped.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hemosight/core/pipeline/image_ops.dart';
+import 'package:hemosight/core/model/classifier.dart';
 import 'package:hemosight/core/pipeline/pipeline.dart';
 
 void main() {
@@ -30,7 +31,8 @@ void main() {
     expect(pyRound(2.6), 3);
   });
 
-  test('Dart pipeline matches Python on Eyes-defy photos', () {
+  test('Dart pipeline matches Python', () {
+    final fusion = Fusion(jsonDecode(File('assets/model/fusion.json').readAsStringSync()) as Map<String, dynamic>);
     final items = (jsonDecode(index.readAsStringSync()) as List).cast<Map<String, dynamic>>();
     for (final it in items) {
       final name = it['name'] as String;
@@ -53,7 +55,7 @@ void main() {
       final iou = inter / uni;
       final want = File('${dir.path}/${name}_input.bin').readAsBytesSync();
       final got = res.input!;
-      File('${dir.path}/${name}_dart_input.bin').writeAsBytesSync(got); // scored in Python, see docs
+      File('${dir.path}/${name}_dart_input.bin').writeAsBytesSync(got); // scored by the ONNX model in Python
       var diff = 0;
       var big = 0;
       for (var i = 0; i < want.length; i++) {
@@ -66,6 +68,16 @@ void main() {
       print('$name: mask IoU dart vs python ${iou.toStringAsFixed(4)}, model input mean |diff| ${mad.toStringAsFixed(3)} (0-255), pixels off by > 8: ${(100 * big / want.length).toStringAsFixed(2)}%');
       expect(iou, greaterThan(0.97), reason: '$name cut-out differs');
       expect(mad, lessThan(8.0), reason: '$name model input differs');
+      final pf = (it['features'] as List).cast<num>();
+      var fmax = 0.0;
+      for (var i = 0; i < pf.length; i++) {
+        fmax = (res.features![i] - pf[i]).abs() > fmax ? (res.features![i] - pf[i]).abs() : fmax;
+      }
+      final fused = fusion.prob((it['cnn_prob'] as num).toDouble(), res.features!, it['age_months'] as int, it['sex'] as String);
+      final wantProb = (it['final_prob'] as num).toDouble();
+      // ignore: avoid_print
+      print('$name: colour numbers max |diff| ${fmax.toStringAsFixed(4)}, fused prob dart ${fused.toStringAsFixed(4)} vs python ${wantProb.toStringAsFixed(4)}');
+      expect(fused, closeTo(wantProb, 0.01), reason: '$name fusion differs');
     }
   }, skip: index.existsSync() ? false : 'fixtures missing: run scripts/make_mobile_fixtures.py');
 

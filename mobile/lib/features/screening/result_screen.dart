@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
 import '../../core/data/models.dart';
+import '../../core/pipeline/pipeline.dart';
 import '../../core/theme/tokens.dart';
 import '../../widgets/common.dart';
 import 'referral_slip_screen.dart';
@@ -10,18 +14,44 @@ import 'referral_slip_screen.dart';
 double confidenceOf(double p, double t) => p >= t ? 0.5 + 0.5 * (p - t) / (1 - t) : 0.5 + 0.5 * (t - p) / t;
 
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.screening, this.elapsedMs});
+  const ResultScreen({super.key, required this.screening, this.elapsedMs, this.eyelid});
   final Screening screening;
   final int? elapsedMs;
+  final Uint8List? eyelid; // prepared model input (RGB, inputH x inputW), memory only
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
 class _ResultScreenState extends State<ResultScreen> {
+  ui.Image? _eyelid;
+
+  @override
+  void dispose() {
+    _eyelid?.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    final e = widget.eyelid;
+    if (e != null) {
+      final rgba = Uint8List(inputW * inputH * 4);
+      for (var k = 0; k < inputW * inputH; k++) {
+        rgba[k * 4] = e[k * 3];
+        rgba[k * 4 + 1] = e[k * 3 + 1];
+        rgba[k * 4 + 2] = e[k * 3 + 2];
+        rgba[k * 4 + 3] = 255;
+      }
+      ui.decodeImageFromPixels(rgba, inputW, inputH, ui.PixelFormat.rgba8888, (img) {
+        if (mounted) {
+          setState(() => _eyelid = img);
+        } else {
+          img.dispose();
+        }
+      });
+    }
     if (widget.elapsedMs != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -160,6 +190,34 @@ class _ResultScreenState extends State<ResultScreen> {
               ),
             ),
           ),
+          if (_eyelid != null) ...[
+            const SizedBox(height: S.md),
+            Reveal(
+              index: 2,
+              child: Panel(
+                padding: const EdgeInsets.all(S.md),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(width: 132, height: 44, child: RawImage(image: _eyelid, fit: BoxFit.cover)),
+                    ),
+                    const SizedBox(width: S.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(context.t('eyelid_checked'), style: tt.titleSmall),
+                          const SizedBox(height: 2),
+                          Text(context.t('eyelid_checked_sub'), style: tt.bodySmall),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: S.md),
           Reveal(
             index: 2,

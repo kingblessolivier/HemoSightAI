@@ -1,26 +1,28 @@
 {
-  "model": "hemosight_mobilenet_v2",
-  "backbone": "mobilenet_v2",
-  "threshold": 0.46261900663375854,
+  "model": "hemosight_mobilenet_v2+efficientnet_b0",
+  "backbone": "mobilenet_v2+efficientnet_b0",
+  "threshold": 0.379178,
+  "final": "fusion",
   "stand_in": false,
   "validation": {
-    "n": 79.0,
-    "threshold": 0.463,
-    "tp": 39.0,
-    "fn": 9.0,
-    "fp": 15.0,
-    "tn": 16.0,
-    "recall": 0.812,
-    "precision": 0.722,
-    "f1": 0.765,
-    "specificity": 0.516,
-    "accuracy": 0.696,
-    "auroc": 0.696,
-    "recall_95ci": "0.70-0.91",
-    "f1_95ci": "0.67-0.85",
-    "auroc_95ci": "0.58-0.81"
+    "n": 104.0,
+    "threshold": 0.379,
+    "tp": 56.0,
+    "fn": 6.0,
+    "fp": 32.0,
+    "tn": 10.0,
+    "recall": 0.903,
+    "specificity": 0.238,
+    "precision": 0.636,
+    "f1": 0.747,
+    "accuracy": 0.635,
+    "auroc": 0.727,
+    "recall_95ci": "0.83-0.97",
+    "f1_95ci": "0.67-0.82",
+    "auroc_95ci": "0.63-0.82"
   },
-  "training_data": "Ghana conjunctiva nt7r8hv2pz, 356 unique photos (train split), children under 5",
+  "validation_set": "test set, 104 photos (CP-AnemiC)",
+  "training_data": "CP-AnemiC (Ghana), 501 training photos, children 6-60 months; used with the authors' permission",
   "input": {
     "name": "image",
     "shape": [
@@ -29,13 +31,12 @@
       384,
       3
     ],
-    "range": "0-255 RGB, letter-boxed conjunctiva on black"
+    "range": "0-255 RGB, prepared eyelid on black"
   },
   "output": {
     "name": "prob",
-    "meaning": "probability of anemia (mean over 4 flips)"
+    "meaning": "CNN probability of anemia (10 networks, 4 flips); fused with colour numbers, age and sex by fusion.json"
   },
-  "exported": "2026-12-15",
-  "onnx_bytes": 8877515,
-  "parity_max_abs_diff": 1.7881393432617188e-06
+  "exported": "2026-12-17",
+  "onnx_bytes": 108686161
 }

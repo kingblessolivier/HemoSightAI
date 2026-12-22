@@ -14,10 +14,11 @@ import 'result_screen.dart';
 /// Runs the pipeline and the model, then saves the record and shows the result.
 /// Pops with the list of problems if the photo must be retaken.
 class AnalysingScreen extends StatefulWidget {
-  const AnalysingScreen({super.key, required this.draft, required this.photo, required this.box});
+  const AnalysingScreen({super.key, required this.draft, required this.photo, this.box, this.eyelid});
   final ScreeningDraft draft;
   final Rgb photo;
-  final Box box;
+  final Box? box;
+  final Uint8List? eyelid; // mask from the confirm screen (no box)
 
   @override
   State<AnalysingScreen> createState() => _AnalysingScreenState();
@@ -35,9 +36,9 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
   Future<void> _run() async {
     final app = context.app;
     final sw = Stopwatch()..start();
-    final res = await analyse(widget.photo, widget.box);
-    if (!mounted) return;
     setState(() => _step = 1);
+    final res = await analyse(widget.photo, widget.box, app.finder, eyelid: widget.eyelid);
+    if (!mounted) return;
     await Future<void>.delayed(const Duration(milliseconds: 350));
     if (!res.ok) {
       await app.db.addQualityEvent(res.problems);
@@ -46,7 +47,7 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
       return;
     }
     setState(() => _step = 2);
-    final prob = await app.classifier.predict(res.input!);
+    final prob = await app.classifier.predictChild(res.input!, res.features!, widget.draft.ageMonths, widget.draft.sex);
     final elapsed = sw.elapsedMilliseconds;
     final t = app.meta.threshold;
     final s = Screening(
@@ -76,7 +77,7 @@ class _AnalysingScreenState extends State<AnalysingScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => ResultScreen(screening: s, elapsedMs: elapsed),
+        builder: (_) => ResultScreen(screening: s, elapsedMs: elapsed, eyelid: res.input),
       ),
     );
   }

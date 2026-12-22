@@ -68,7 +68,7 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const Text(
-            'v1.0.0',
+            'v1.1.0',
             style: TextStyle(color: C.onDark2, fontWeight: FontWeight.w800),
           ),
         ],
@@ -102,7 +102,7 @@ class AboutScreen extends StatelessWidget {
           4,
         ),
         const SizedBox(height: S.md),
-        Text('Manrope (OFL) · Ghana conjunctiva, Eyes-defy-anemia (CC BY 4.0) · PACE Institute', style: tt.bodySmall, textAlign: TextAlign.center),
+        Text('Manrope (OFL) · CP-AnemiC (anemia model) · Eyes-defy-anemia, CC BY 4.0 (eyelid finder) · PACE Institute', style: tt.bodySmall, textAlign: TextAlign.center),
         const SizedBox(height: S.xs),
         Text(context.t('locations_credit'), style: tt.bodySmall, textAlign: TextAlign.center),
       ],

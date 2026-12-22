@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:image/image.dart' as img;
 
+import '../model/eyelid_finder.dart';
 import 'image_ops.dart';
 import 'pipeline.dart';
 
@@ -39,4 +40,18 @@ Future<DecodedPhoto> decodePhoto(Uint8List bytes) async {
   return DecodedPhoto(rgb, await c.future);
 }
 
-Future<PipelineResult> analyse(Rgb photo, Box box) => Isolate.run(() => runPipeline(photo, box));
+/// inference.Predictor.to_cutout: photo checks, eyelid finder (inside the box, if one was drawn;
+/// [eyelid] when the confirm screen already found it), cut-out, prepared input.
+Future<PipelineResult> analyse(Rgb photo, Box? box, EyelidFinder finder, {Uint8List? eyelid}) async {
+  final rgb = await Isolate.run(() => boxedPhoto(photo, box));
+  if (rgb == null) return PipelineResult.problems([Problem.boxTooSmall]);
+  final problems = await Isolate.run(() => checkQuality(rgb));
+  if (problems.isNotEmpty) return PipelineResult.problems(problems);
+  var m = box == null ? eyelid : null;
+  if (m == null) {
+    m = (await finder.find(rgb)).$1;
+    if (m == null && box == null) return PipelineResult.problems([Problem.eyelidNotFound]);
+  }
+  final mask = m;
+  return Isolate.run(() => finishPipeline(rgb, mask));
+}

@@ -27,6 +27,8 @@ app/db.sqlite3
 # Re-create with scripts/make_mobile_fixtures.py and scripts/export_onnx.py.
 mobile/test/fixtures/
 mobile/assets/model/hemosight.onnx
+mobile/assets/model/eyelid.onnx
+mobile/test/fixtures_old/
 
 # Editor / agent tool settings with machine-specific paths
 .cursor/

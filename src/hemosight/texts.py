@@ -31,5 +31,7 @@ PROBLEM_TEXT = {
                        "rw": "Nta gice cy'imbere cy'igihenehene kibonetse. Manura igihenehene cyo hasi hanyuma ushushanye agasanduku ku gice cy'iroza."},
     "not_red_tissue": {"en": "The selected area does not look like the inner eyelid. Draw the box around the pink part inside the lower eyelid.",
                        "rw": "Igice wahisemo ntigisa n'imbere y'igihenehene. Shushanya agasanduku ku gice cy'iroza kiri imbere mu gihenehene cyo hasi."},
-    "not_an_image": {"en": "The file is not a photo we can read.", "rw": "Iyi dosiye si ifoto ishobora gusomwa."},
+    "eyelid_not_found": {"en": "The inner eyelid was not found. Pull the lower eyelid down so the pink part shows, or draw a box around it.",
+                         "rw": "Igice cy'imbere cy'igihenehene nticyabonetse. Manura igihenehene cyo hasi kugira ngo igice cy'iroza kigaragare, cyangwa ushushanye agasanduku kuri cyo."},
+    "not_an_image":{"en": "The file is not a photo we can read.", "rw": "Iyi dosiye si ifoto ishobora gusomwa."},
 }

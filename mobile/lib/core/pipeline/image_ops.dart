@@ -134,6 +134,23 @@ Uint8List redness(Rgb img) {
   return out;
 }
 
+/// cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB), 8-bit: L * 255 / 100, a + 128, b + 128, interleaved.
+Uint8List labImage(Rgb img) {
+  final out = Uint8List(img.length * 3);
+  final p = img.pixels;
+  for (var j = 0; j < out.length; j += 3) {
+    final r = _srgbToLinear[p[j]], g = _srgbToLinear[p[j + 1]], b = _srgbToLinear[p[j + 2]];
+    final x = (0.412453 * r + 0.357580 * g + 0.180423 * b) / 0.950456;
+    final y = 0.212671 * r + 0.715160 * g + 0.072169 * b;
+    final z = (0.019334 * r + 0.119193 * g + 0.950227 * b) / 1.088754;
+    final l = y > 0.008856 ? 116 * math.pow(y, 1 / 3).toDouble() - 16 : 903.3 * y;
+    out[j] = _sat(l * 255 / 100);
+    out[j + 1] = _sat(500 * (_labF(x) - _labF(y)) + 128);
+    out[j + 2] = _sat(200 * (_labF(y) - _labF(z)) + 128);
+  }
+  return out;
+}
+
 /// cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).
 Uint8List gray(Rgb img) {
   final out = Uint8List(img.length);
@@ -367,4 +384,135 @@ Uint8List resizeAreaGray(Uint8List g, int w, int h, int nw, int nh) {
     out[i] = small.pixels[i * 3];
   }
   return out;
+}
+
+/// Image.resize((nw, nh), Image.BILINEAR) from Pillow: triangle filter whose support
+/// widens when shrinking (anti-aliased), horizontal pass then vertical pass.
+Rgb resizeBilinearPil(Rgb src, int nw, int nh) {
+  List<_Coeffs> coeffs(int inSize, int outSize) {
+    final scale = inSize / outSize;
+    final filterScale = math.max(scale, 1.0);
+    final support = 1.0 * filterScale;
+    final res = <_Coeffs>[];
+    for (var i = 0; i < outSize; i++) {
+      final center = (i + 0.5) * scale;
+      final xmin = math.max((center - support + 0.5).floor(), 0);
+      final xmax = math.min((center + support + 0.5).floor(), inSize);
+      final ws = <double>[];
+      var total = 0.0;
+      for (var x = xmin; x < xmax; x++) {
+        final t = ((x - center + 0.5) / filterScale).abs();
+        final w = t < 1 ? 1 - t : 0.0;
+        ws.add(w);
+        total += w;
+      }
+      res.add(_Coeffs(xmin, [for (final w in ws) total == 0 ? 0.0 : w / total]));
+    }
+    return res;
+  }
+
+  var cur = src;
+  if (nw != src.width) {
+    final cs = coeffs(src.width, nw);
+    final out = Uint8List(nw * cur.height * 3);
+    for (var y = 0; y < cur.height; y++) {
+      for (var x = 0; x < nw; x++) {
+        final c = cs[x];
+        for (var ch = 0; ch < 3; ch++) {
+          var v = 0.0;
+          for (var k = 0; k < c.w.length; k++) {
+            v += cur.pixels[(y * cur.width + c.start + k) * 3 + ch] * c.w[k];
+          }
+          out[(y * nw + x) * 3 + ch] = _clip(v);
+        }
+      }
+    }
+    cur = Rgb(nw, cur.height, out);
+  }
+  if (nh != cur.height) {
+    final cs = coeffs(cur.height, nh);
+    final out = Uint8List(cur.width * nh * 3);
+    for (var y = 0; y < nh; y++) {
+      final c = cs[y];
+      for (var x = 0; x < cur.width; x++) {
+        for (var ch = 0; ch < 3; ch++) {
+          var v = 0.0;
+          for (var k = 0; k < c.w.length; k++) {
+            v += cur.pixels[((c.start + k) * cur.width + x) * 3 + ch] * c.w[k];
+          }
+          out[(y * cur.width + x) * 3 + ch] = _clip(v);
+        }
+      }
+    }
+    cur = Rgb(cur.width, nh, out);
+  }
+  return cur;
+}
+
+class _Coeffs {
+  _Coeffs(this.start, this.w);
+  final int start;
+  final List<double> w;
+}
+
+int _clip(double v) {
+  final r = (v + 0.5).floor();
+  return r < 0 ? 0 : (r > 255 ? 255 : r);
+}
+
+/// cv2 INTER_LINEAR source taps for one axis: (index0, index1, weight1).
+List<(int, int, double)> _linearTaps(int n, int m) {
+  final scale = n / m;
+  return [
+    for (var d = 0; d < m; d++)
+      () {
+        var f = (d + 0.5) * scale - 0.5;
+        var s = f.floor();
+        f -= s;
+        if (s < 0) {
+          s = 0;
+          f = 0;
+        }
+        if (s >= n - 1) {
+          s = n - 1;
+          f = 0;
+        }
+        return (s, math.min(s + 1, n - 1), f);
+      }(),
+  ];
+}
+
+/// cv2.resize(float32 map, (nw, nh), interpolation=cv2.INTER_LINEAR).
+Float32List resizeLinearFloat(Float32List src, int w, int h, int nw, int nh) {
+  final tx = _linearTaps(w, nw), ty = _linearTaps(h, nh);
+  final out = Float32List(nw * nh);
+  for (var y = 0; y < nh; y++) {
+    final (y0, y1, fy) = ty[y];
+    for (var x = 0; x < nw; x++) {
+      final (x0, x1, fx) = tx[x];
+      final top = src[y0 * w + x0] * (1 - fx) + src[y0 * w + x1] * fx;
+      final bot = src[y1 * w + x0] * (1 - fx) + src[y1 * w + x1] * fx;
+      out[y * nw + x] = top * (1 - fy) + bot * fy;
+    }
+  }
+  return out;
+}
+
+/// cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_LINEAR) (float weights; OpenCV's
+/// fixed-point rounding can differ by 1).
+Rgb resizeLinear(Rgb src, int nw, int nh) {
+  final tx = _linearTaps(src.width, nw), ty = _linearTaps(src.height, nh);
+  final out = Uint8List(nw * nh * 3), p = src.pixels, w = src.width;
+  for (var y = 0; y < nh; y++) {
+    final (y0, y1, fy) = ty[y];
+    for (var x = 0; x < nw; x++) {
+      final (x0, x1, fx) = tx[x];
+      for (var c = 0; c < 3; c++) {
+        final top = p[(y0 * w + x0) * 3 + c] * (1 - fx) + p[(y0 * w + x1) * 3 + c] * fx;
+        final bot = p[(y1 * w + x0) * 3 + c] * (1 - fx) + p[(y1 * w + x1) * 3 + c] * fx;
+        out[(y * nw + x) * 3 + c] = (top * (1 - fy) + bot * fy).round().clamp(0, 255);
+      }
+    }
+  }
+  return Rgb(nw, nh, out);
 }

@@ -1,6 +1,7 @@
 """Prediction used by the Streamlit app and the Django API. Needs only numpy, OpenCV, Pillow and ONNX Runtime."""
 import io
 import json
+import os
 import time
 from pathlib import Path
 
@@ -8,7 +9,7 @@ import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageOps
 
-from . import segment
+from . import eyelid, segment
 from .data import mask
 from .features import colour_features
 from .paths import MODELS
@@ -18,9 +19,19 @@ from .texts import ADVICE, NOTE, PROBLEM_TEXT
 MAX_SIDE = 1600
 
 
+def _session(path):
+    o = ort.SessionOptions()
+    o.intra_op_num_threads = min(4, os.cpu_count() or 1)  # all logical cores is several times slower on CPU
+    return ort.InferenceSession(str(path), o, providers=["CPUExecutionProvider"])
+
+
 def read_image(raw: bytes) -> np.ndarray:
     """Bytes -> RGBA uint8, upright (phones store photos sideways with an EXIF flag)."""
-    return np.asarray(ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGBA"))
+    im = Image.open(io.BytesIO(raw))
+    s = max(im.size) / MAX_SIDE
+    if s > 1:
+        im.draft("RGB", (int(np.ceil(im.size[0] / s)), int(np.ceil(im.size[1] / s))))  # JPEG: decode at a reduced scale, long side still >= MAX_SIDE
+    return np.asarray(ImageOps.exif_transpose(im).convert("RGBA"))
 
 
 class Predictor:
@@ -28,10 +39,12 @@ class Predictor:
         models_dir = Path(models_dir)
         self.meta = json.loads((models_dir / "model_meta.json").read_text())
         self.threshold = float(self.meta["threshold"])
-        self.session = ort.InferenceSession(str(models_dir / "hemosight.onnx"), providers=["CPUExecutionProvider"])
+        self.session = _session(models_dir / "hemosight.onnx")
         f = models_dir / "fusion.json"
         self.fusion = json.loads(f.read_text()) if self.meta.get("final") == "fusion" and f.exists() else None
         self.needs_age_sex = self.fusion is not None
+        e = models_dir / "eyelid.onnx"
+        self.finder = _session(e) if e.exists() else None
 
     def cnn_prob(self, cut: np.ndarray) -> float:
         return float(self.session.run(["prob"], {"image": prepare(cut)[None].astype(np.float32)})[0][0])
@@ -47,8 +60,15 @@ class Predictor:
         z = (z - np.array(self.fusion["mean"])) / np.array(self.fusion["scale"])
         return float(1 / (1 + np.exp(-(z @ np.array(self.fusion["coef"]) + self.fusion["intercept"]))))
 
+    def find(self, rgb):
+        """Eyelid mask from the finder model, or None."""
+        if self.finder is None:
+            return None, 0.0
+        return eyelid.find_eyelid(rgb, lambda x: self.finder.run(["logits"], {"image": x})[0])
+
     def to_cutout(self, rgba, box=None):
-        """Ready cut-out (transparent background) is used as is; otherwise segment inside the box."""
+        """Ready cut-out is used as is. Otherwise the finder looks for the eyelid (inside the box, if one was drawn);
+        with a box and no finder result, the reddest region in the box is used."""
         if (rgba[..., 3] < 255).mean() > 0.05:
             return (rgba, []) if mask(rgba).mean() > 0.01 else (None, ["no_conjunctiva"])
         rgb = rgba[..., :3]
@@ -65,7 +85,14 @@ class Predictor:
         problems = segment.check_quality(rgb)
         if problems:
             return None, problems
-        m = segment.segment_conjunctiva(rgb)
+        m, _ = self.find(rgb)
+        if m is not None:
+            x0, y0, x1, y1 = eyelid.expand_box(m)
+            rgb, m = rgb[y0:y1, x0:x1], m[y0:y1, x0:x1]
+        elif box is None:
+            return None, ["eyelid_not_found"]
+        else:
+            m = segment.segment_conjunctiva(rgb)
         problems = segment.check_quality(rgb, m)
         return (None, problems) if problems else (segment.cutout(rgb, m), [])
 

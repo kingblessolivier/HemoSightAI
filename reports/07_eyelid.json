@@ -1,0 +1,56 @@
+{
+  "pairs": 215,
+  "skipped": [
+    [
+      "India-2",
+      "mask does not match photo (difference 67)"
+    ],
+    [
+      "India-7",
+      "no palpebral mask"
+    ],
+    [
+      "Italy-95",
+      "no palpebral mask"
+    ]
+  ],
+  "split": {
+    "train": 150,
+    "test": 43,
+    "val": 22
+  },
+  "best_val_iou": 0.7088118657779755,
+  "test": {
+    "India": {
+      "found": 1.0,
+      "iou": 0.714,
+      "iou_one_pass": 0.7145,
+      "iou_old_box": 0.2978,
+      "seconds": 0.2874
+    },
+    "Italy": {
+      "found": 1.0,
+      "iou": 0.7478,
+      "iou_one_pass": 0.7421,
+      "iou_old_box": 0.3931,
+      "seconds": 0.2913
+    },
+    "all": {
+      "found": 1.0,
+      "iou": 0.7329,
+      "iou_one_pass": 0.7299,
+      "iou_old_box": 0.351,
+      "seconds": 0.2896
+    }
+  },
+  "test_iou_below_0_5": 2,
+  "test_iou_median": 0.7751926352860181,
+  "score_agreement": {
+    "n": 43,
+    "mean_abs_diff": 0.03956447264402764,
+    "median_abs_diff": 0.030392634024984266,
+    "max_abs_diff": 0.14143127675315198,
+    "same_decision": 0.8837209302325582
+  },
+  "onnx_mb": 9.0
+}

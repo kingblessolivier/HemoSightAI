@@ -22,6 +22,7 @@ T = {
                take="Take a photo", upload="Upload a photo",
                how="Pull the lower eyelid down gently, in daylight, no flash. Hold the phone still.",
                box="Drag the box so it covers the pink inner eyelid only.", check="Check",
+               auto="The app finds the inner eyelid by itself.", draw="Draw the box myself",
                refer="Likely anemic", ok="Likely not anemic", retake="Please take the photo again",
                score="Model score", cut_at="refer at", found="Eyelid the model looked at",
                privacy="Photos are used once for this check and never saved.",
@@ -31,6 +32,7 @@ T = {
                take="Fata ifoto", upload="Shyiraho ifoto",
                how="Manura buhoro igihenehene cyo hasi, ku manywa, nta flash. Fata telefone neza utanyeganyega.",
                box="Kurura agasanduku gapfuke igice cy'iroza cy'imbere gusa.", check="Suzuma",
+               auto="Porogaramu ishaka ubwayo igice cy'imbere cy'igihenehene.", draw="Nzishushanyiriza agasanduku",
                refer="Birashoboka ko afite amaraso make", ok="Birashoboka ko nta maraso make afite",
                retake="Ongera ufotore", score="Amanota y'icyitegererezo", cut_at="kohereza guhera kuri",
                found="Igihenehene cyasuzumwe", privacy="Amafoto akoreshwa rimwe gusa kandi ntabikwa.",
@@ -103,20 +105,26 @@ if src is None:
 
 img = ImageOps.exif_transpose(Image.open(src))
 is_cutout = img.mode in ("RGBA", "LA") and (np.asarray(img.convert("RGBA"))[..., 3] < 255).mean() > 0.05
+box = None
 if is_cutout:
     crop = img.convert("RGBA")
     st.image(crop, width=320)
 else:
-    img = img.convert("RGB")
-    img.thumbnail((1200, 1200))
-    st.caption(t["box"])
-    crop = st_cropper(img, realtime_update=True, box_color=BRAND, aspect_ratio=None, return_type="image", key="crop")
+    crop = img.convert("RGB")
+    crop.thumbnail((1600, 1600))
+    if st.toggle(t["draw"], key="draw"):
+        st.caption(t["box"])
+        crop = st_cropper(crop, realtime_update=True, box_color=BRAND, aspect_ratio=None, return_type="image", key="crop")
+        box = (0, 0, crop.width, crop.height)
+    else:
+        st.image(crop, width=320)
+        st.caption(t["auto"])
 
 if st.button(t["check"], type="primary", use_container_width=True):
     buf = io.BytesIO()
     crop.save(buf, format="PNG")
     with st.spinner(""):
-        r = predictor.predict(buf.getvalue(), age_months=age, sex=sex)
+        r = predictor.predict(buf.getvalue(), box=box, age_months=age, sex=sex)
     del buf
     if not r["ok"]:
         msgs = "".join(f"<li>{m[lang]}</li>" for m in r["problem_messages"])

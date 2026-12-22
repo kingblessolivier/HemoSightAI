@@ -29,9 +29,9 @@ const Map<String, Map<String, String>> strings = {
   'ob1_title': {'en': 'Check for anemia\nwith one photo', 'rw': 'Suzuma amaraso make\nukoresheje ifoto imwe'},
   'ob1_body': {'en': 'One eyelid photo. A clear answer.', 'rw': 'Ifoto imwe y\'igihenehene. Igisubizo kigaragara.'},
   'ob2_title': {'en': 'Take a clear photo', 'rw': 'Fata ifoto igaragara neza'},
-  'ob2_body': {'en': 'Daylight, no flash, lower eyelid pulled down.', 'rw': 'Urumuri rw\'umunsi, nta flash, igihenehene cyo hasi kimanuwe.'},
+  'ob2_body': {'en': 'Daylight, eyelid pulled down. The app finds the eyelid for you.', 'rw': 'Urumuri rw\'umunsi, igihenehene kimanuwe. Porogaramu ishaka igihenehene ubwayo.'},
   'ob3_title': {'en': 'Private by design', 'rw': 'Ibanga ryubahirizwa'},
-  'ob3_body': {'en': 'No names. No photos kept. No internet.', 'rw': 'Nta mazina. Nta mafoto abikwa. Nta interineti.'},
+  'ob3_body': {'en': 'Photos are never kept. Records stay on this phone.', 'rw': 'Amafoto ntabikwa. Amakuru aguma kuri iyi telefone.'},
   'ob4_title': {'en': 'A guide, not a diagnosis', 'rw': 'Ni ubufasha, si isuzuma rya muganga'},
   'ob4_body': {'en': 'Only a blood test confirms anemia.', 'rw': 'Ikizamini cy\'amaraso ni cyo cyonyine cyemeza.'},
 
@@ -125,6 +125,15 @@ const Map<String, Map<String, String>> strings = {
   'crop_redo': {'en': 'Draw again', 'rw': 'Ongera ushushanye'},
   'crop_hint_empty': {'en': 'Drag a box over the pink part', 'rw': 'Shushanya agasanduku ku gice cy\'iroza'},
   'check_now': {'en': 'Check now', 'rw': 'Suzuma ubu'},
+  'eye_title': {'en': 'Check the eyelid', 'rw': 'Reba igihenehene'},
+  'eye_finding': {'en': 'Finding the inner eyelid…', 'rw': 'Turashaka imbere mu gihenehene…'},
+  'eye_found': {'en': 'Inner eyelid found', 'rw': 'Imbere mu gihenehene habonetse'},
+  'eye_found_sub': {'en': 'Is the highlighted part the pink inner eyelid?', 'rw': 'Igice kigaragajwe ni imbere h\'iroza mu gihenehene?'},
+  'eye_not_found': {'en': 'Eyelid not found', 'rw': 'Igihenehene nticyabonetse'},
+  'eye_not_found_sub': {'en': 'Draw a box around the pink part, or take a new photo.', 'rw': 'Shushanya agasanduku ku gice cy\'iroza, cyangwa ufate indi foto.'},
+  'eye_draw': {'en': 'Draw a box', 'rw': 'Shushanya agasanduku'},
+  'eye_auto': {'en': 'Use found area', 'rw': 'Koresha igice cyabonetse'},
+  'eye_sure': {'en': 'sure', 'rw': 'icyizere'},
   'new_photo': {'en': 'New photo', 'rw': 'Indi foto'},
 
   // ---- analysing
@@ -154,6 +163,10 @@ const Map<String, Map<String, String>> strings = {
     'en': 'This does not look like the inner eyelid. Box only the pink part.',
     'rw': 'Ibi ntibisa n\'imbere mu gihenehene. Shushanya ku gice cy\'iroza gusa.',
   },
+  'p_eyelid_not_found': {
+    'en': 'The inner eyelid was not found. Pull the eyelid down so the pink part shows.',
+    'rw': 'Imbere mu gihenehene ntihabonetse. Manura igihenehene igice cy\'iroza kigaragare.',
+  },
   'p_not_an_image': {'en': 'This file is not a photo we can read.', 'rw': 'Iyi dosiye si ifoto ishobora gusomwa.'},
 
   // ---- result
@@ -165,6 +178,8 @@ const Map<String, Map<String, String>> strings = {
   'conf_high': {'en': 'High', 'rw': 'Kinini'},
   'conf_medium': {'en': 'Medium', 'rw': 'Giciriritse'},
   'conf_low': {'en': 'Low: refer if unsure', 'rw': 'Gito: ohereza niba ushidikanya'},
+  'eyelid_checked': {'en': 'Eyelid the app checked', 'rw': 'Igihenehene porogaramu yasuzumye'},
+  'eyelid_checked_sub': {'en': 'Not saved. Deleted when you finish.', 'rw': 'Ntibibikwa. Bisibwa iyo urangije.'},
   'next_steps': {'en': 'Next steps', 'rw': 'Ibikurikiraho'},
   'advice_refer': {'en': 'Blood test at the health centre within 14 days.', 'rw': 'Gupimwa amaraso ku kigo nderabuzima mu minsi 14.'},
   'advice_ok': {'en': 'No referral for anemia needed.', 'rw': 'Nta mpamvu yo kohereza kubera amaraso make.'},
